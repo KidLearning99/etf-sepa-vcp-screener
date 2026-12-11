@@ -773,32 +773,50 @@ def clean_dividends(hist, window_days=5):
     """Yahoo sometimes lists one distribution twice a day or two apart (an estimate and the
     final amount, e.g. 30 June and 1 July). Keep the larger of any pair inside the window,
     and undo the price adjustment the duplicate caused so total returns are not inflated."""
-    if hist is None or "Dividends" not in hist:
+    if hist is None or "Dividends" not in hist or "Close" not in hist:
         return hist
-    dv = hist["Dividends"].astype(float).fillna(0)
+    h = hist.copy()
+    cols = [k for k in ("Open", "High", "Low", "Close") if k in h]
+    # 1. Unit splits/consolidations Yahoo applied on the wrong day show up as a one-day jump
+    #    by a round ratio (e.g. x10 for a 1-for-10 consolidation). Rescale the earlier prices.
+    cl = h["Close"].astype(float)
+    ratio = (cl / cl.shift(1)).dropna()
+    for t, rr in ratio[(ratio > 2.5) | (ratio < 0.4)].items():
+        x = rr if rr > 1 else 1 / rr
+        k = min((2, 3, 4, 5, 8, 10, 15, 20, 25, 50, 100), key=lambda q: abs(x / q - 1))
+        if abs(x / k - 1) < 0.12:
+            f = k if rr > 1 else 1 / k
+            before = h.index < t
+            h.loc[before, cols] = h.loc[before, cols] * f
+            h.loc[before, "Dividends"] = h.loc[before, "Dividends"].astype(float) * f
+    dv = h["Dividends"].astype(float).fillna(0)
     ex = list(dv[dv > 0].index)
     drop = set()
+    # 2. The same payout listed twice a few days apart: keep the larger.
     for a, b in zip(ex, ex[1:]):
         if a in drop:
             continue
         if (b - a).days <= window_days:
             drop.add(a if dv[a] < dv[b] else b)
-    if not drop:
-        return hist
-    h = hist.copy()
     c = h["Close"].astype(float).values
     d = dv.values
     idx = list(h.index)
     pos = {t: i for i, t in enumerate(idx)}
     M = 1.0
-    factor = {}
+    factor, rawprev = {}, {}
     for i in range(len(c) - 1, 0, -1):            # same backward pass as price_history
         if d[i] > 0:
-            prev = c[i - 1] / M + d[i]
+            prev = c[i - 1] / M + d[i]                # actual (unadjusted) close before the ex-date
+            rawprev[idx[i]] = prev
             m = 1 - d[i] / prev if prev > d[i] else 1.0
             factor[idx[i]] = m
             M *= m
-    cols = [k for k in ("Open", "High", "Low", "Close") if k in h]
+    # 3. A "payout" worth almost the whole unit price is a data error.
+    for t in ex:
+        if rawprev.get(t) and dv[t] > 0.9 * rawprev[t]:
+            drop.add(t)
+    if not drop:
+        return h
     for t in drop:
         m = factor.get(t)
         if m and m > 0:
@@ -1246,7 +1264,7 @@ def run_market(m, ratings_ext):
     uni = {"US": universe_us, "AU": universe_au, "IN": universe_in}[m]()
     codes = sorted(uni)
     if TEST_LIMIT:
-        keep = [c for c in ("SPY", "QQQ", "TLT", "GLD", "SLV", "USO", "VYM", "JEPI", "HYG", "SGOV", "GDX", "XLE", "TQQQ", "IBIT", "VAS", "IVV", "NDQ", "VHY", "IHD", "VAF", "AAA", "GOLD", "PMGOLD", "ETPMAG", "QAU", "OOO", "HM1", "SEMI", "JPEQ", "MCGG", "AFI", "ARG", "MXT", "WAM", "MFF", "BKI", "PCI", "NIFTYBEES", "GOLDBEES", "SILVERBEES", "BANKBEES", "LIQUIDBEES", "MON100") if c in uni]
+        keep = [c for c in ("SPY", "QQQ", "TLT", "GLD", "SLV", "USO", "VYM", "JEPI", "HYG", "SGOV", "GDX", "XLE", "TQQQ", "IBIT", "VAS", "IVV", "NDQ", "VHY", "IHD", "VAF", "AAA", "GOLD", "PMGOLD", "ETPMAG", "QAU", "OOO", "HM1", "SEMI", "JPEQ", "MCGG", "BBUS", "CD2", "AFI", "ARG", "MXT", "WAM", "MFF", "BKI", "PCI", "NIFTYBEES", "GOLDBEES", "SILVERBEES", "BANKBEES", "LIQUIDBEES", "MON100") if c in uni]
         codes = keep + [c for c in codes if c not in keep][:TEST_LIMIT]
     ysym = {c: c + cfg["suffix"] for c in codes}
     back = {v: k for k, v in ysym.items()}
@@ -1484,6 +1502,26 @@ def run_market(m, ratings_ext):
             r["px"] = price_history(h)
         except Exception:
             r["px"] = None
+        checks = []
+        if m == "AU":
+            u = uni.get(r["ticker"], {})
+            for k, kk, tol, lbl in (("ret1y", "ret1y", 8, "1-year return"), ("ret3y", "ret3y", 3, "3-year return (a year)"), ("ret5y", "ret5y", 2.5, "5-year return (a year)")):
+                asx, ours = u.get(kk), r["metrics"].get(k)
+                if asx is None:
+                    continue
+                if ours is None and k != "ret1y":
+                    r["metrics"][k] = asx
+                elif ours is not None and abs(ours - asx) > tol:
+                    checks.append(f"Yahoo's {lbl} of {ours:+.1f}% differed from the ASX monthly report to month-end ({asx:+.1f}%), so the ASX figure is used.")
+                    r["metrics"][k] = asx
+            asx_y, ours_y = u.get("distYield"), r["dist"].get("ttmYield")
+            if asx_y is not None and ours_y is not None and abs(ours_y - asx_y) > max(1.5, 0.25 * asx_y):
+                checks.append(f"Yahoo's payout history gave a {ours_y:.2f}% yield but the ASX monthly report says {asx_y:.2f}%, so the ASX figure is used.")
+                r["dist"]["ttmYield"] = asx_y
+                if r["dist"].get("regularYield") is not None:
+                    r["dist"]["regularYield"] = min(r["dist"]["regularYield"], asx_y)
+                r["dist"]["yieldSource"] = "ASX report"
+        r["dataCheck"] = checks
         if r["etf"].get("yield") is None and r["dist"].get("ttmYield") is not None:
             r["etf"]["yield"] = r["dist"]["ttmYield"]
         if m == "US" and typ in ("bond", "cash"):
@@ -1491,6 +1529,8 @@ def run_market(m, ratings_ext):
             if d is not None:
                 r["etf"]["rateSens"] = d
         r["ownGrade"] = grading.own_grade(r, usd)
+        if checks:
+            r["ownGrade"].setdefault("notes", []).extend("Data check: " + x for x in checks)
         r["incomeGrade"] = grading.income_grade(r)
         r["timing"] = grading.timing(r)
     seg_rs = {}
