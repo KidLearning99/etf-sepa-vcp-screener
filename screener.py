@@ -769,6 +769,44 @@ def score_stock(ticker, hist):
 
 
 
+def clean_dividends(hist, window_days=5):
+    """Yahoo sometimes lists one distribution twice a day or two apart (an estimate and the
+    final amount, e.g. 30 June and 1 July). Keep the larger of any pair inside the window,
+    and undo the price adjustment the duplicate caused so total returns are not inflated."""
+    if hist is None or "Dividends" not in hist:
+        return hist
+    dv = hist["Dividends"].astype(float).fillna(0)
+    ex = list(dv[dv > 0].index)
+    drop = set()
+    for a, b in zip(ex, ex[1:]):
+        if a in drop:
+            continue
+        if (b - a).days <= window_days:
+            drop.add(a if dv[a] < dv[b] else b)
+    if not drop:
+        return hist
+    h = hist.copy()
+    c = h["Close"].astype(float).values
+    d = dv.values
+    idx = list(h.index)
+    pos = {t: i for i, t in enumerate(idx)}
+    M = 1.0
+    factor = {}
+    for i in range(len(c) - 1, 0, -1):            # same backward pass as price_history
+        if d[i] > 0:
+            prev = c[i - 1] / M + d[i]
+            m = 1 - d[i] / prev if prev > d[i] else 1.0
+            factor[idx[i]] = m
+            M *= m
+    cols = [k for k in ("Open", "High", "Low", "Close") if k in h]
+    for t in drop:
+        m = factor.get(t)
+        if m and m > 0:
+            h.loc[h.index < t, cols] = h.loc[h.index < t, cols] / m
+        h.iloc[pos[t], h.columns.get_loc("Dividends")] = 0.0
+    return h
+
+
 def price_history(hist):
     """Actual traded prices (not dividend-adjusted) for the price panel: Yahoo's adjusted
     closes are rebuilt into raw closes by adding each distribution back before its ex-date."""
@@ -1208,7 +1246,7 @@ def run_market(m, ratings_ext):
     uni = {"US": universe_us, "AU": universe_au, "IN": universe_in}[m]()
     codes = sorted(uni)
     if TEST_LIMIT:
-        keep = [c for c in ("SPY", "QQQ", "TLT", "GLD", "SLV", "USO", "VYM", "JEPI", "HYG", "SGOV", "GDX", "XLE", "TQQQ", "IBIT", "VAS", "IVV", "NDQ", "VHY", "IHD", "VAF", "AAA", "GOLD", "PMGOLD", "ETPMAG", "QAU", "OOO", "HM1", "SEMI", "JPEQ", "AFI", "ARG", "MXT", "WAM", "MFF", "BKI", "PCI", "NIFTYBEES", "GOLDBEES", "SILVERBEES", "BANKBEES", "LIQUIDBEES", "MON100") if c in uni]
+        keep = [c for c in ("SPY", "QQQ", "TLT", "GLD", "SLV", "USO", "VYM", "JEPI", "HYG", "SGOV", "GDX", "XLE", "TQQQ", "IBIT", "VAS", "IVV", "NDQ", "VHY", "IHD", "VAF", "AAA", "GOLD", "PMGOLD", "ETPMAG", "QAU", "OOO", "HM1", "SEMI", "JPEQ", "MCGG", "AFI", "ARG", "MXT", "WAM", "MFF", "BKI", "PCI", "NIFTYBEES", "GOLDBEES", "SILVERBEES", "BANKBEES", "LIQUIDBEES", "MON100") if c in uni]
         codes = keep + [c for c in codes if c not in keep][:TEST_LIMIT]
     ysym = {c: c + cfg["suffix"] for c in codes}
     back = {v: k for k, v in ysym.items()}
@@ -1226,7 +1264,7 @@ def run_market(m, ratings_ext):
     for i in range(0, len(syms), 50):
         got = download_chunk(syms[i:i + 50], period="5y")
         for k, v in got.items():
-            hist_map[back[k]] = v
+            hist_map[back[k]] = clean_dividends(v)
         if (i // 50) % 10 == 0:
             print(f"  {m} prices: {min(i + 50, len(syms))}/{len(syms)}, {len(hist_map)} with data")
         time.sleep(0.4)

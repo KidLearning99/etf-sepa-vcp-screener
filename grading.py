@@ -360,6 +360,16 @@ def income_grade(r):
     if score is not None and yrs < 2:
         score = min(score, 77)
         flags.append("Less than two full years of payments - too short a record to call the income reliable, capped at B.")
+    ann = [a[1] for a in (d.get("annual") or [])][-4:]
+    typ_ = (r.get("ownGrade") or {}).get("type")
+    if typ_ in ("broad", "sector", "strategy") and len(ann) >= 3 and (d.get("freq") or 0) <= 2 and not target:
+        mean = sum(ann) / len(ann)
+        sd = (sum((a - mean) ** 2 for a in ann) / len(ann)) ** 0.5
+        if mean > 0 and sd / mean > 0.6:
+            score = min(score or 0, 60)
+            flags.append("Payouts swing hugely from year to year (" + ", ".join(f"{a:.2f}" for a in ann) + " a unit), which usually means they are mostly "
+                         "realised capital gains from selling winning shares, not steady dividend income. Big payouts follow good years and can shrink to almost "
+                         "nothing after a bad one. Capped at C.")
     if target:
         flags.append("Option or target-income fund: much of the payout comes from selling options and may include return of capital (your own money handed back). The headline rate is not the same as income earned.")
     if y >= 8 and (d.get("sustain") or 1) < 0.6:
