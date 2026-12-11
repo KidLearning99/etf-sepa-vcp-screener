@@ -1,0 +1,2946 @@
+{
+"NIFTYBEES": {
+"name": "Nifty 50",
+"secName": "NIPINDETFNIFTYBEES",
+"listed": "08-Jan-02",
+"isin": "INF204KB14I2",
+"assetType": "EQUITY",
+"underlying": "Nifty 50"
+},
+"JUNIORBEES": {
+"name": "Nippon India ETF Nifty Next 50 Junior BeES",
+"secName": "NIP IND ETF JUNIOR BEES",
+"listed": "06-Mar-03",
+"isin": "INF732E01045",
+"assetType": "EQUITY",
+"underlying": "Nifty Next 50"
+},
+"LIQUIDBEES": {
+"name": "Government Securities",
+"secName": "NIPINDETFLIQUIDBEES",
+"listed": "16-Jul-03",
+"isin": "INF732E01037",
+"assetType": "DEBT",
+"underlying": "Overnight ETFs and Liquid ETF"
+},
+"BANKBEES": {
+"name": "Nifty Bank",
+"secName": "NIPINDETFBANKBEES",
+"listed": "04-Jun-04",
+"isin": "INF204KB15I9",
+"assetType": "EQUITY",
+"underlying": "Nifty Bank"
+},
+"GOLDBEES": {
+"name": "Gold",
+"secName": "NIPINDETFGOLDBEES",
+"listed": "19-Mar-07",
+"isin": "INF204KB17I5",
+"assetType": "COMMODITY",
+"underlying": "GOLD"
+},
+"GOLDBETA": {
+"name": "Gold",
+"secName": "UTIAMC -UTIGOLDBETA",
+"listed": "17-Apr-07",
+"isin": "INF789F1AUX7",
+"assetType": "COMMODITY",
+"underlying": "GOLD"
+},
+"GOLD1": {
+"name": "Gold",
+"secName": "KotakMutualFund-Gold",
+"listed": "08-Aug-07",
+"isin": "INF174KA1HJ8",
+"assetType": "COMMODITY",
+"underlying": "GOLD"
+},
+"PSUBNKBEES": {
+"name": "Nifty PSU Bank",
+"secName": "NIPINDETFPSUBANKBEES",
+"listed": "01-Nov-07",
+"isin": "INF204KB16I7",
+"assetType": "EQUITY",
+"underlying": "Nifty PSU Bank"
+},
+"PSUBANK": {
+"name": "Nifty PSU Bank",
+"secName": "KotakMahindraMutualFun",
+"listed": "16-Nov-07",
+"isin": "INF174KA1A86",
+"assetType": "EQUITY",
+"underlying": "Nifty PSU Bank"
+},
+"QGOLDHALF": {
+"name": "Gold",
+"secName": "Quantum Gold ETF",
+"listed": "28-Feb-08",
+"isin": "INF082J01408",
+"assetType": "COMMODITY",
+"underlying": "GOLD"
+},
+"QNIFTY": {
+"name": "Nifty 50",
+"secName": "QuantumNiftyETF",
+"listed": "18-Jul-08",
+"isin": "INF082J01499",
+"assetType": "EQUITY",
+"underlying": "Nifty 50"
+},
+"SHARIABEES": {
+"name": "Shariah",
+"secName": "NIPINDETFSHARIAHBEES",
+"listed": "01-Apr-09",
+"isin": "INF732E01128",
+"assetType": "EQUITY",
+"underlying": "Nifty 50 Shariah"
+},
+"SBIGOLD": {
+"name": "Gold",
+"secName": "SBI Gold ETF",
+"listed": "28-May-09",
+"isin": "INF200KA16D8",
+"assetType": "COMMODITY",
+"underlying": "GOLD"
+},
+"NIFTY1": {
+"name": "Nifty 50",
+"secName": "KotakNiftyETF",
+"listed": "11-Feb-10",
+"isin": "INF174K014P6",
+"assetType": "EQUITY",
+"underlying": "Nifty 50"
+},
+"HNGSNGBEES": {
+"name": "Hang Seng Index",
+"secName": "NIPINDETFHANGSENGBEES",
+"listed": "18-Mar-10",
+"isin": "INF204KB19I1",
+"assetType": "GLOBAL INDICES",
+"underlying": "GLOBAL INDICES"
+},
+"IVZINGOLD": {
+"name": "Gold",
+"secName": "InvescoIndiaGoldETF",
+"listed": "22-Mar-10",
+"isin": "INF205KA1BP1",
+"assetType": "COMMODITY",
+"underlying": "GOLD"
+},
+"MOM50": {
+"name": "Nifty 50",
+"secName": "MotilalOswalM50ETF",
+"listed": "30-Jul-10",
+"isin": "INF247L01536",
+"assetType": "EQUITY",
+"underlying": "Nifty 50"
+},
+"HDFCGOLD": {
+"name": "Gold",
+"secName": "HDFCGoldETF",
+"listed": "19-Aug-10",
+"isin": "INF179KC1981",
+"assetType": "COMMODITY",
+"underlying": "GOLD"
+},
+"GOLDIETF": {
+"name": "Gold",
+"secName": "ICICIPrudGoldETF",
+"listed": "02-Sep-10",
+"isin": "INF109KC1NT3",
+"assetType": "COMMODITY",
+"underlying": "GOLD"
+},
+"INFRABEES": {
+"name": "Nifty Infra",
+"secName": "NIPINDETFINFRABEES",
+"listed": "05-Oct-10",
+"isin": "INF732E01268",
+"assetType": "EQUITY",
+"underlying": "Nifty Infrastructure"
+},
+"GOLDAXIS": {
+"name": "Gold",
+"secName": "AXISAMC-GOLDAXIS",
+"listed": "16-Nov-10",
+"isin": "INF846K01W80",
+"assetType": "COMMODITY",
+"underlying": "GOLD"
+},
+"MOM100": {
+"name": "Nifty Midcap 100",
+"secName": "MotilalOsMidcap100ETF",
+"listed": "04-Feb-11",
+"isin": "INF247L01023",
+"assetType": "EQUITY",
+"underlying": "Nifty Midcap 100"
+},
+"MON100": {
+"name": "Nasdaq100",
+"secName": "MotilalOsNASDAQ100ETF",
+"listed": "31-Mar-11",
+"isin": "INF247L01AP3",
+"assetType": "GLOBAL INDICES",
+"underlying": "GLOBAL INDICES"
+},
+"BSLGOLDETF": {
+"name": "Gold",
+"secName": "ABSLGoldETF-GO",
+"listed": "20-May-11",
+"isin": "INF209KB18D3",
+"assetType": "COMMODITY",
+"underlying": "GOLD"
+},
+"IVZINNIFTY": {
+"name": "Nifty 50",
+"secName": "InvescoMF-NiftyETF",
+"listed": "17-Jun-11",
+"isin": "INF205KA1CC7",
+"assetType": "EQUITY",
+"underlying": "Nifty 50"
+},
+"BSLNIFTY": {
+"name": "Nifty 50",
+"secName": "ABSLNiftyETF-GO",
+"listed": "27-Jul-11",
+"isin": "INF209KB19D1",
+"assetType": "EQUITY",
+"underlying": "Nifty 50"
+},
+"LICMFGOLD": {
+"name": "Gold",
+"secName": "LICMF LICGoldETF",
+"listed": "17-Nov-11",
+"isin": "INF767K01SM1",
+"assetType": "COMMODITY",
+"underlying": "GOLD"
+},
+"NIFTYIETF": {
+"name": "Nifty 50",
+"secName": "ICICIPruNiftyETF",
+"listed": "26-Mar-13",
+"isin": "INF109K012R6",
+"assetType": "EQUITY",
+"underlying": "Nifty 50"
+},
+"NIF100BEES": {
+"name": "Nifty 100 TRI",
+"secName": "NIPINDETFNIFTY100",
+"listed": "28-Mar-13",
+"isin": "INF204K014N5",
+"assetType": "EQUITY",
+"underlying": "Nifty 100"
+},
+"NIF100IETF": {
+"name": "Nifty 100",
+"secName": "ICICIPruNifty100ETF",
+"listed": "26-Aug-13",
+"isin": "INF109KC16V9",
+"assetType": "EQUITY",
+"underlying": "Nifty 100"
+},
+"CPSEETF": {
+"name": "CPSE ETF",
+"secName": "CPSEETF",
+"listed": "04-Apr-14",
+"isin": "INF457M01133",
+"assetType": "EQUITY",
+"underlying": "Nifty CPSE"
+},
+"CONSUMBEES": {
+"name": "Nifty India Consumption TRI",
+"secName": "NIPINDETFCONSUMPTION",
+"listed": "11-Apr-14",
+"isin": "INF204KA1LD7",
+"assetType": "EQUITY",
+"underlying": "Nifty India Consumption"
+},
+"DIVOPPBEES": {
+"name": "Nifty Dividend Opportunities 50 TRI",
+"secName": "NIPINDETFDIVOPP",
+"listed": "23-Apr-14",
+"isin": "INF204KA1MS3",
+"assetType": "EQUITY",
+"underlying": "Nifty Dividend Opportunities 50"
+},
+"SENSEXIETF": {
+"name": "SENSEX",
+"secName": "ICICIPruSensexETF",
+"listed": "23-Jul-14",
+"isin": "INF346A01034",
+"assetType": "EQUITY",
+"underlying": "BSE Sensex"
+},
+"BANKNIFTY1": {
+"name": "Nifty Bank",
+"secName": "KOTAKMAMC-KOTAKBKETF",
+"listed": "11-Dec-14",
+"isin": "INF174KA1ZB7",
+"assetType": "EQUITY",
+"underlying": "Nifty Bank"
+},
+"LICNETFGSC": {
+"name": "Nifty 8-13 Yr Gsec",
+"secName": "LICNAMC-LICNMFET",
+"listed": "01-Jan-15",
+"isin": "INF767K01MV5",
+"assetType": "DEBT",
+"underlying": "GSECS/GILT"
+},
+"SBIBANKNIF": {
+"name": "Nifty Bank",
+"secName": "SBI Nifty Bank ETF",
+"listed": "25-Mar-15",
+"isin": "INF200KA1580",
+"assetType": "EQUITY",
+"underlying": "Nifty Bank"
+},
+"SBINEXT50": {
+"name": "Nifty Next 50",
+"secName": "SBI Nifty Next 50 ETF",
+"listed": "25-Mar-15",
+"isin": "INF200KA1598",
+"assetType": "EQUITY",
+"underlying": "Nifty Next 50"
+},
+"NV20BEES": {
+"name": "Nifty50 Value20 TRI",
+"secName": "NIPINDETFETFNV20",
+"listed": "23-Jun-15",
+"isin": "INF204KB18I3",
+"assetType": "EQUITY",
+"underlying": "Nifty 50 Value 20"
+},
+"SBINIFTY50": {
+"name": "Nifty 50",
+"secName": "SBI Nifty 50 ETF",
+"listed": "27-Jul-15",
+"isin": "INF200KA1FS1",
+"assetType": "EQUITY",
+"underlying": "Nifty 50"
+},
+"NIFTYBETA": {
+"name": "Nifty 50",
+"secName": "UTIAMC-NIFTYBETA",
+"listed": "03-Sep-15",
+"isin": "INF789F1AZC0",
+"assetType": "EQUITY",
+"underlying": "Nifty 50"
+},
+"SENSEXBETA": {
+"name": "SENSEX",
+"secName": "UTIAMC-SENSEXBETA",
+"listed": "03-Sep-15",
+"isin": "INF789FB1X58",
+"assetType": "EQUITY",
+"underlying": "BSE Sensex"
+},
+"LICNETFN50": {
+"name": "Nifty 50",
+"secName": "LICNAMC-LICNFENGP",
+"listed": "30-Nov-15",
+"isin": "INF767K01OS7",
+"assetType": "EQUITY",
+"underlying": "Nifty 50"
+},
+"LICNETFSEN": {
+"name": "SENSEX",
+"secName": "LICNAMC-LICNFESGP",
+"listed": "07-Dec-15",
+"isin": "INF767K01OT5",
+"assetType": "EQUITY",
+"underlying": "BSE Sensex"
+},
+"NV20": {
+"name": "Nifty50 Value 20",
+"secName": "KOTAKMAMC-KTKNV20ETF",
+"listed": "09-Dec-15",
+"isin": "INF174KA1ZE1",
+"assetType": "EQUITY",
+"underlying": "Nifty 50 Value 20"
+},
+"HDFCNIFTY": {
+"name": "Nifty 50",
+"secName": "HDFCAMC-HDFCNIFTY",
+"listed": "16-Dec-15",
+"isin": "INF179KC1965",
+"assetType": "EQUITY",
+"underlying": "Nifty 50"
+},
+"HDFCSENSEX": {
+"name": "SENSEX",
+"secName": "HDFCAMC-HDFCSENSEX",
+"listed": "16-Dec-15",
+"isin": "INF179KC1HX2",
+"assetType": "EQUITY",
+"underlying": "BSE Sensex"
+},
+"LICNFNHGP": {
+"name": "Nifty 100",
+"secName": "LICNAMC-LICNFNHGP",
+"listed": "28-Mar-16",
+"isin": "INF767K01PC8",
+"assetType": "EQUITY",
+"underlying": "Nifty 100"
+},
+"SBI10YGILT": {
+"name": "Nifty 10 yr Benchmark G-Sec Index",
+"secName": "SBIAMC-SBI10YGILT",
+"listed": "17-Jun-16",
+"isin": "INF200KA1JT1",
+"assetType": "DEBT",
+"underlying": "GSECS/GILT"
+},
+"NV20IETF": {
+"name": "Nifty50 Value 20",
+"secName": "ICICIPruNV20ETF",
+"listed": "22-Jun-16",
+"isin": "INF109KC11V0",
+"assetType": "EQUITY",
+"underlying": "Nifty 50 Value 20"
+},
+"MIDSELIETF": {
+"name": "S&P BSE Midcap Select Index",
+"secName": "ICICIPruMidcapSelETF",
+"listed": "11-Jul-16",
+"isin": "INF109KC10W0",
+"assetType": "EQUITY",
+"underlying": "BSE Midcap Select"
+},
+"LTGILTBEES": {
+"name": "NIFTY 8-13 yr G-Sec Index",
+"secName": "NIPINDETFLONGTERMGILT",
+"listed": "11-Jul-16",
+"isin": "INF204KB1882",
+"assetType": "DEBT",
+"underlying": "GSECS/GILT"
+},
+"IDFNIFTYET": {
+"name": "Nifty 50",
+"secName": "BANDHANAMC-IDFNIFTYET",
+"listed": "18-Oct-16",
+"isin": "INF194KA1U07",
+"assetType": "EQUITY",
+"underlying": "Nifty 50"
+},
+"NIFTYAXIS": {
+"name": "Nifty 50",
+"secName": "AXISAMC-NIFTYAXIS",
+"listed": "10-Jul-17",
+"isin": "INF846K01W98",
+"assetType": "EQUITY",
+"underlying": "Nifty 50"
+},
+"LOWVOLIETF": {
+"name": "Nifty 100 Low Volatility 30 Index",
+"secName": "ICICIPruNiftyLowvol30",
+"listed": "10-Jul-17",
+"isin": "INF109KC19U5",
+"assetType": "EQUITY",
+"underlying": "Nifty 100 Low Volatility 30"
+},
+"NEXT50BETA": {
+"name": "Nifty Next 50",
+"secName": "UTIAMC -NEXT50BETA",
+"listed": "08-Aug-17",
+"isin": "INF789F1AUW9",
+"assetType": "EQUITY",
+"underlying": "Nifty Next 50"
+},
+"ICICIB22": {
+"name": "S&P BSE BHARAT 22 index",
+"secName": "ICICIPRAMC-BHARATIWIN",
+"listed": "28-Nov-17",
+"isin": "INF109KB15Y7",
+"assetType": "EQUITY",
+"underlying": "BSE BHARAT 22"
+},
+"LIQUIDETF": {
+"name": "Nifty1D rate index",
+"secName": "DSPAMC-LIQUIDETF",
+"listed": "20-Mar-18",
+"isin": "INF740KA1EU7",
+"assetType": "DEBT",
+"underlying": "Overnight ETFs and Liquid ETF"
+},
+"BSE500IETF": {
+"name": "S&P BSE 500 index",
+"secName": "ICICIPRAMC-ICICI500",
+"listed": "16-May-18",
+"isin": "INF109KC1V59",
+"assetType": "EQUITY",
+"underlying": "BSE 500"
+},
+"NEXT50IETF": {
+"name": "Nifty Next 50",
+"secName": "ICICIPRAMC-ICICINXT50",
+"listed": "30-Aug-18",
+"isin": "INF109KC1NS5",
+"assetType": "EQUITY",
+"underlying": "Nifty Next 50"
+},
+"LIQUIDIETF": {
+"name": "S&P BSE Liquid Rate Index",
+"secName": "ICICIPRAMC-ICICILIQ",
+"listed": "26-Sep-18",
+"isin": "INF109KC1KT9",
+"assetType": "DEBT",
+"underlying": "Overnight ETFs and Liquid ETF"
+},
+"NIFTYETF": {
+"name": "Nifty 50",
+"secName": "MIRAEAMC-MAN50ETF",
+"listed": "26-Nov-18",
+"isin": "INF769K01EG9",
+"assetType": "EQUITY",
+"underlying": "Nifty 50"
+},
+"SBIQUALITY": {
+"name": "Nifty 200 Quality 30 Index",
+"secName": "SBIAMC-SBIQUALITY",
+"listed": "17-Dec-18",
+"isin": "INF200KA1WX6",
+"assetType": "EQUITY",
+"underlying": "Nifty 200 Quality 30"
+},
+"ABSLNN50ET": {
+"name": "Nifty Next 50",
+"secName": "BIRLASLAMC-ABSLNN50ET",
+"listed": "21-Dec-18",
+"isin": "INF209KB16D7",
+"assetType": "EQUITY",
+"underlying": "Nifty Next 50"
+},
+"NETF": {
+"name": "Tata Nifty 50 Exchange Traded Fund",
+"secName": "TATAAML-NETF",
+"listed": "04-Jan-19",
+"isin": "INF277K015R5",
+"assetType": "EQUITY",
+"underlying": "Nifty 50"
+},
+"MID150BEES": {
+"name": "Nifty Midcap 150 TRI",
+"secName": "NIPINDETFMIDCAP150",
+"listed": "04-Feb-19",
+"isin": "INF204KB1V68",
+"assetType": "EQUITY",
+"underlying": "Nifty Midcap 150"
+},
+"SNXT50BETA": {
+"name": "BSE Sensex Next 50",
+"secName": "UTIAMC-SNXT50BETA",
+"listed": "13-Mar-19",
+"isin": "INF789F1AUU3",
+"assetType": "EQUITY",
+"underlying": "BSE SENSEX Next 50"
+},
+"BANKIETF": {
+"name": "Nifty Bank",
+"secName": "ICICIPRAMC-IPRU5008",
+"listed": "15-Jul-19",
+"isin": "INF109KC15I8",
+"assetType": "EQUITY",
+"underlying": "Nifty Bank"
+},
+"PVTBANIETF": {
+"name": "Nifty Private Bank Index",
+"secName": "ICICIPRAMC-ICICIBANKP",
+"listed": "14-Aug-19",
+"isin": "INF109KC18U7",
+"assetType": "EQUITY",
+"underlying": "Nifty Private Bank"
+},
+"NPBET": {
+"name": "Nifty Private Bank Index",
+"secName": "TATAAML-NPBET",
+"listed": "09-Sep-19",
+"isin": "INF277K010X4",
+"assetType": "EQUITY",
+"underlying": "Nifty Private Bank"
+},
+"ABSLBANETF": {
+"name": "Nifty Bank",
+"secName": "BIRLASLAMC-ABSLBANETF",
+"listed": "30-Oct-19",
+"isin": "INF209KB17D5",
+"assetType": "EQUITY",
+"underlying": "Nifty Bank"
+},
+"EBBETF0430": {
+"name": "Nifty BHARAT Bond",
+"secName": "EDELAMC-EBBETF0430",
+"listed": "02-Jan-20",
+"isin": "INF754K01KO2",
+"assetType": "DEBT",
+"underlying": "Bond"
+},
+"MIDCAPIETF": {
+"name": "Nifty Midcap 150",
+"secName": "ICICIPRAMC-ICICIM150",
+"listed": "28-Jan-20",
+"isin": "INF109KC11W8",
+"assetType": "EQUITY",
+"underlying": "Nifty Midcap 150"
+},
+"NEXT50": {
+"name": "Nifty Next 50",
+"secName": "MIRAEAMC-MANXT50",
+"listed": "30-Jan-20",
+"isin": "INF769K01FN2",
+"assetType": "EQUITY",
+"underlying": "Nifty Next 50"
+},
+"ITBEES": {
+"name": "Nifty IT TRI",
+"secName": "NIPINDETFIT",
+"listed": "01-Jul-20",
+"isin": "INF204KB15V2",
+"assetType": "EQUITY",
+"underlying": "Nifty IT"
+},
+"EBBETF0431": {
+"name": "Nifty BHARAT Bond",
+"secName": "EDELAMC-EBBETF0431",
+"listed": "29-Jul-20",
+"isin": "INF754K01LE1",
+"assetType": "DEBT",
+"underlying": "Bond"
+},
+"ALPL30IETF": {
+"name": "Nifty Alpha Low-Volatility 30 Index",
+"secName": "ICICIPRAMC-ICICIALPLV",
+"listed": "18-Aug-20",
+"isin": "INF109KC17V7",
+"assetType": "EQUITY",
+"underlying": "Nifty Alpha Low-Volatility 30"
+},
+"ITIETF": {
+"name": "Nifty IT Index",
+"secName": "ICICIPRAMC-ICICITECH",
+"listed": "20-Aug-20",
+"isin": "INF109KC16I6",
+"assetType": "EQUITY",
+"underlying": "Nifty IT"
+},
+"HDFCNIFBAN": {
+"name": "Nifty Bank",
+"secName": "HDFCAMC-HDFCNIFBAN",
+"listed": "28-Aug-20",
+"isin": "INF179KC1HY0",
+"assetType": "EQUITY",
+"underlying": "Nifty Bank"
+},
+"BANKBETA": {
+"name": "Nifty Bank",
+"secName": "UTIAMC-BANKBETA",
+"listed": "03-Sep-20",
+"isin": "INF789F1AUV1",
+"assetType": "EQUITY",
+"underlying": "Nifty Bank"
+},
+"SBIIT": {
+"name": "Nifty IT Index",
+"secName": "SBIAMC-SBIIT",
+"listed": "22-Oct-20",
+"isin": "INF200KA1S14",
+"assetType": "EQUITY",
+"underlying": "Nifty IT"
+},
+"SBIPVTBNK": {
+"name": "Nifty Private Bank Index",
+"secName": "SBIAMC-SBIPVTBNK",
+"listed": "22-Oct-20",
+"isin": "INF200KA1S22",
+"assetType": "EQUITY",
+"underlying": "Nifty Private Bank"
+},
+"BNKETFAXIS": {
+"name": "Nifty Bank",
+"secName": "AXISAMC-BNKETFAXIS",
+"listed": "09-Nov-20",
+"isin": "INF846K01X63",
+"assetType": "EQUITY",
+"underlying": "Nifty Bank"
+},
+"ESG": {
+"name": "NIFTY100 ESG SECTOR LEADERS",
+"secName": "MIRAEAMC-MAESGETF",
+"listed": "24-Nov-20",
+"isin": "INF769K01GS9",
+"assetType": "EQUITY",
+"underlying": "Nifty 100 ESG Sector Leaders"
+},
+"MOGSEC": {
+"name": "Nifty 5 yr Benchmark G-Sec Index",
+"secName": "MOTILALAMC-G5",
+"listed": "16-Dec-20",
+"isin": "INF247L01AK4",
+"assetType": "DEBT",
+"underlying": "GSECS/GILT"
+},
+"IT": {
+"name": "NIFTY IT Index",
+"secName": "KOTAKMAMC-KOTAKIT",
+"listed": "05-Mar-21",
+"isin": "INF174KA1GC5",
+"assetType": "EQUITY",
+"underlying": "NIFTY IT"
+},
+"ITAXIS": {
+"name": "NIFTY IT Index",
+"secName": "AXISAMC-ITAXIS",
+"listed": "31-Mar-21",
+"isin": "INF846K01Y96",
+"assetType": "EQUITY",
+"underlying": "Nifty IT"
+},
+"GILT5YBEES": {
+"name": "Nifty 5 yr Benchmark G-Sec Index",
+"secName": "RELCAPAMC-NETFGILT5Y",
+"listed": "08-Apr-21",
+"isin": "INF204KC1030",
+"assetType": "DEBT",
+"underlying": "GSECS/GILT"
+},
+"MAFANG": {
+"name": "NYSE FANG+ Total Return Index",
+"secName": "MIRAEAMC-MAFANG",
+"listed": "14-May-21",
+"isin": "INF769K01HF4",
+"assetType": "GLOBAL INDICES",
+"underlying": "GLOBAL INDICES"
+},
+"HEALTHAXIS": {
+"name": "Nifty Healthcare Index",
+"secName": "AXISAMC-HEALTHAXIS",
+"listed": "21-May-21",
+"isin": "INF846K01Z12",
+"assetType": "EQUITY",
+"underlying": "Nifty Healthcare"
+},
+"HEALTHIETF": {
+"name": "Nifty Healthcare Index",
+"secName": "ICICIPRAMC-ICICIPHARM",
+"listed": "25-May-21",
+"isin": "INF109KC1Q72",
+"assetType": "EQUITY",
+"underlying": "Nifty Healthcare"
+},
+"PHARMABEES": {
+"name": "Nifty Pharma TRI",
+"secName": "NIPPONAMC-NETFPHARMA",
+"listed": "07-Jul-21",
+"isin": "INF204KC1089",
+"assetType": "EQUITY",
+"underlying": "Nifty Pharma"
+},
+"SBICONS": {
+"name": "Nifty India Consumption Index",
+"secName": "SBIAMC-SBICONS",
+"listed": "29-Jul-21",
+"isin": "INF200KA1X17",
+"assetType": "EQUITY",
+"underlying": "Nifty India Consumption"
+},
+"BFSI": {
+"name": "Nifty Financial Services Index",
+"secName": "MIRAEAMC-MAFSETF",
+"listed": "05-Aug-21",
+"isin": "INF769K01HI8",
+"assetType": "EQUITY",
+"underlying": "Nifty Financial Services"
+},
+"FMCGIETF": {
+"name": "Nifty FMCG Index",
+"secName": "ICICIPRAMC-ICICIFMCG",
+"listed": "10-Aug-21",
+"isin": "INF109KC19V3",
+"assetType": "EQUITY",
+"underlying": "Nifty FMCG"
+},
+"CONSUMAXIS": {
+"name": "NIFTY India Consumption Index",
+"secName": "AXISAMC-CONSUMAXIS",
+"listed": "23-Sep-21",
+"isin": "INF846K016C7",
+"assetType": "EQUITY",
+"underlying": "Nifty India Consumption"
+},
+"MASPTOP50": {
+"name": "S&P 500 Top 50 Total Return Index",
+"secName": "MIRAEAMC-MASPTOP50",
+"listed": "24-Sep-21",
+"isin": "INF769K01HP3",
+"assetType": "GLOBAL INDICES",
+"underlying": "GLOBAL INDICES"
+},
+"BSLSENETFG": {
+"name": "BSE SENSEX Index",
+"secName": "BIRLASLAMC-BSLSENETFG",
+"listed": "06-Oct-21",
+"isin": "INF209KB10E8",
+"assetType": "EQUITY",
+"underlying": "BSE SENSEX"
+},
+"HEALTHY": {
+"name": "Nifty Healthcare TRI",
+"secName": "BIRLASLAMC-HEALTHY",
+"listed": "28-Oct-21",
+"isin": "INF209KB10C2",
+"assetType": "EQUITY",
+"underlying": "Nifty Healthcare"
+},
+"CONSUMIETF": {
+"name": "Nifty India Consumption Index",
+"secName": "ICICIPRAMC-ICICICONSU",
+"listed": "02-Nov-21",
+"isin": "INF109KC1V42",
+"assetType": "EQUITY",
+"underlying": "Nifty India Consumption"
+},
+"TECH": {
+"name": "Nifty IT TRI Index",
+"secName": "BIRLASLAMC-TECH",
+"listed": "03-Nov-21",
+"isin": "INF209KB11D8",
+"assetType": "EQUITY",
+"underlying": "Nifty IT"
+},
+"EQUAL50ADD": {
+"name": "NIFTY 50 Equal Weight Index",
+"secName": "DSPAMC-DSPNEWETF",
+"listed": "12-Nov-21",
+"isin": "INF740KA1QK2",
+"assetType": "EQUITY",
+"underlying": "NIFTY 50 Equal Weight"
+},
+"MAHKTECH": {
+"name": "Hang Seng TECH Total Return Index",
+"secName": "MIRAEAMC-MAHKTECH",
+"listed": "10-Dec-21",
+"isin": "INF769K01HS7",
+"assetType": "GLOBAL INDICES",
+"underlying": "GLOBAL INDICES"
+},
+"BBETF0432": {
+"name": "Nifty BHARAT Bond Index - April 2032",
+"secName": "EDELAMC-BBETF0432",
+"listed": "17-Dec-21",
+"isin": "INF754K01OB1",
+"assetType": "DEBT",
+"underlying": "Bond"
+},
+"ALPHA": {
+"name": "NIFTY Alpha 50 Index",
+"secName": "KOTAKMAMC-KOTAKALPHA",
+"listed": "29-Dec-21",
+"isin": "INF174KA1IA5",
+"assetType": "EQUITY",
+"underlying": "NIFTY Alpha 50"
+},
+"MONQ50": {
+"name": "Nasdaq Q-50 Total Return Index",
+"secName": "MOTILALAMC-MONQ50",
+"listed": "29-Dec-21",
+"isin": "INF247L01AU3",
+"assetType": "GLOBAL INDICES",
+"underlying": "GLOBAL INDICES"
+},
+"NIFTYADD": {
+"name": "Nifty 50 Index",
+"secName": "DSPAMC - DSPNIFTY",
+"listed": "30-Dec-21",
+"isin": "INF740KA1CL0",
+"assetType": "EQUITY",
+"underlying": "Nifty 50"
+},
+"MIDQ50ADD": {
+"name": "Nifty Midcap 150 Quality 50 Index",
+"secName": "DSPAMC-DSPQ50ETF",
+"listed": "30-Dec-21",
+"isin": "INF740KA1ZF3",
+"assetType": "EQUITY",
+"underlying": "Nifty Midcap 150 Quality 50"
+},
+"AUTOIETF": {
+"name": "Nifty Auto Index",
+"secName": "ICICIPRAMC-ICICIAUTO",
+"listed": "18-Jan-22",
+"isin": "INF109KC10V2",
+"assetType": "EQUITY",
+"underlying": "Nifty Auto"
+},
+"AUTOBEES": {
+"name": "Nifty Auto TRI",
+"secName": "NIPPONAMC-NETFAUTO",
+"listed": "25-Jan-22",
+"isin": "INF204KC1337",
+"assetType": "EQUITY",
+"underlying": "Nifty Auto"
+},
+"SILVERIETF": {
+"name": "Domestic Price of Silver",
+"secName": "ICICIPRAMC-ICICISILVE",
+"listed": "31-Jan-22",
+"isin": "INF109KC1Y56",
+"assetType": "COMMODITY",
+"underlying": "SILVER"
+},
+"MAKEINDIA": {
+"name": "Nifty India Manufacturing Total Return Index",
+"secName": "MIRAEAMC-MAMFGETF",
+"listed": "02-Feb-22",
+"isin": "INF769K01IB1",
+"assetType": "EQUITY",
+"underlying": "Nifty India Manufacturing"
+},
+"SILVER": {
+"name": "Physical price of Silver",
+"secName": "BIRLASLAMC-SILVER",
+"listed": "03-Feb-22",
+"isin": "INF209KB19F6",
+"assetType": "COMMODITY",
+"underlying": "SILVER"
+},
+"MIDCAP": {
+"name": "Nifty Midcap 50 Index",
+"secName": "KOTAKMAMC-KOTAKMID50",
+"listed": "04-Feb-22",
+"isin": "INF174KA1ZC5",
+"assetType": "EQUITY",
+"underlying": "NIFTY Midcap 50"
+},
+"SILVERBEES": {
+"name": "Domestic price of Silver- based on LBMA Silver daily spot fixing price",
+"secName": "NIPPONAMC-SILVERBEES",
+"listed": "07-Feb-22",
+"isin": "INF204KC1402",
+"assetType": "COMMODITY",
+"underlying": "SILVER"
+},
+"MOMOMENTUM": {
+"name": "Nifty 200 Momentum 30 Total Return Index",
+"secName": "MOTILALAMC-MOMOMENTUM",
+"listed": "17-Feb-22",
+"isin": "INF247L01BK2",
+"assetType": "EQUITY",
+"underlying": "Nifty 200 Momentum 30"
+},
+"GSEC5IETF": {
+"name": "Nifty 5 yr Benchmark G-Sec Index",
+"secName": "ICICIPRAMC-ICICI5GSEC",
+"listed": "10-Mar-22",
+"isin": "INF109KC14A8",
+"assetType": "DEBT",
+"underlying": "GSECS/GILT"
+},
+"MIDCAPETF": {
+"name": "Mirae Asset Mutual Fund - Mirae Asset Nifty Midcap 150 ETF",
+"secName": "MIRAEAMC-MAM150ETF",
+"listed": "15-Mar-22",
+"isin": "INF769K01IC9",
+"assetType": "EQUITY",
+"underlying": "Nifty Midcap 150"
+},
+"LOWVOL1": {
+"name": "Kotak Nifty 100 Low Vol 30 ETF",
+"secName": "KOTAKMAMC-KOTAKLOVOL",
+"listed": "29-Mar-22",
+"isin": "INF174KA1IY5",
+"assetType": "EQUITY",
+"underlying": "NIFTY 100 Low Volatility 30"
+},
+"MOLOWVOL": {
+"name": "Nifty Midcap 100 TRI",
+"secName": "MOTILALAMC-MOLOWVOL",
+"listed": "30-Mar-22",
+"isin": "INF247L01BL0",
+"assetType": "EQUITY",
+"underlying": "Nifty Midcap 100"
+},
+"TNIDETF": {
+"name": "Nifty India Digital Index",
+"secName": "TATAAML-TNIDETF",
+"listed": "08-Apr-22",
+"isin": "INF277KA1364",
+"assetType": "EQUITY",
+"underlying": "Nifty Private Bank"
+},
+"MOHEALTH": {
+"name": "Motilal Oswal S&P BSE Healthcare ETF",
+"secName": "MOTILALAMC-MOHEALTH",
+"listed": "04-Aug-22",
+"isin": "INF247L01BB1",
+"assetType": "EQUITY",
+"underlying": "BSE Healthcare"
+},
+"CONS": {
+"name": "Kotak Nifty India Consumption ETF",
+"secName": "KOTAKMAMC-KOTAKCONS",
+"listed": "04-Aug-22",
+"isin": "INF174KA1ZF8",
+"assetType": "EQUITY",
+"underlying": "Nifty India Consumption"
+},
+"MOM30IETF": {
+"name": "ICICI Prudential Nifty 200 Momentum 30 ETF",
+"secName": "ICICIPRAMC-ICICIMOM30",
+"listed": "10-Aug-22",
+"isin": "INF109KC17C7",
+"assetType": "EQUITY",
+"underlying": "Nifty 200 Momentum 30"
+},
+"HDFCNEXT50": {
+"name": "HDFC NIFTY NEXT 50 ETF",
+"secName": "HDFCAMC-HDFCNEXT50",
+"listed": "11-Aug-22",
+"isin": "INF179KC1HS2",
+"assetType": "EQUITY",
+"underlying": "Nifty Next 50"
+},
+"HDFCNIF100": {
+"name": "HDFC NIFTY 100 ETF",
+"secName": "HDFCAMC-HDFCNIF100",
+"listed": "11-Aug-22",
+"isin": "INF179KC1HR4",
+"assetType": "EQUITY",
+"underlying": "Nifty 100"
+},
+"MNC": {
+"name": "Kotak Nifty MNC ETF",
+"secName": "KOTAKMAMC-KOTAKMNC",
+"listed": "16-Aug-22",
+"isin": "INF174KA1JF2",
+"assetType": "EQUITY",
+"underlying": "Nifty MNC"
+},
+"MOMENTUM": {
+"name": "Aditya Birla Sun Life Nifty 200 Momentum 30 ETF",
+"secName": "BIRLASLAMC-MOMENTUM",
+"listed": "19-Aug-22",
+"isin": "INF209KB14K7",
+"assetType": "EQUITY",
+"underlying": "Nifty 200 Momentum 30"
+},
+"NIFTYQLITY": {
+"name": "Aditya Birla Sun Life Nifty 200 Quality 30 ETF",
+"secName": "BIRLASLAMC-NIFTYQLITY",
+"listed": "19-Aug-22",
+"isin": "INF209KB15K4",
+"assetType": "EQUITY",
+"underlying": "Nifty 200 Quality 30"
+},
+"INFRAIETF": {
+"name": "ICICI Prudential Nifty Infrastructure ETF",
+"secName": "ICICIPRAMC-ICICIINFRA",
+"listed": "23-Aug-22",
+"isin": "INF109KC16E5",
+"assetType": "EQUITY",
+"underlying": "Nifty Infrastructure"
+},
+"SILVERADD": {
+"name": "DSP Silver ETF",
+"secName": "DSPAMC-DSPSILVETF",
+"listed": "25-Aug-22",
+"isin": "INF740KA1ZQ0",
+"assetType": "COMMODITY",
+"underlying": "SILVER"
+},
+"MOQUALITY": {
+"name": "Motilal Oswal S&P BSE Quality ETF",
+"secName": "MOTILALAMC-MOQUALITY",
+"listed": "26-Aug-22",
+"isin": "INF247L01BH8",
+"assetType": "EQUITY",
+"underlying": "BSE Quality"
+},
+"MOVALUE": {
+"name": "Motilal Oswal S&P BSE Enhanced Value ETF",
+"secName": "MOTILALAMC-MOVALUE",
+"listed": "26-Aug-22",
+"isin": "INF247L01BE5",
+"assetType": "EQUITY",
+"underlying": "BSE Enhanced Value"
+},
+"HDFCSILVER": {
+"name": "HDFC Silver ETF",
+"secName": "HDFCAMC-HDFCSILVER",
+"listed": "07-Sep-22",
+"isin": "INF179KC1DI2",
+"assetType": "COMMODITY",
+"underlying": "SILVER"
+},
+"SILVERAXIS": {
+"name": "Axis Silver ETF",
+"secName": "AXISAMC-SILVERAXIS",
+"listed": "27-Sep-22",
+"isin": "INF846K011K1",
+"assetType": "COMMODITY",
+"underlying": "SILVER"
+},
+"HDFCVALUE": {
+"name": "HDFC NIFTY50 Value 20 ETF",
+"secName": "HDFCAMC-HDFCVALUE",
+"listed": "29-Sep-22",
+"isin": "INF179KC1DK8",
+"assetType": "EQUITY",
+"underlying": "Nifty 50 Value 20"
+},
+"HDFCGROWTH": {
+"name": "HDFC NIFTY Growth Sectors 15 ETF",
+"secName": "HDFCAMC-HDFCGROWTH",
+"listed": "29-Sep-22",
+"isin": "INF179KC1DJ0",
+"assetType": "EQUITY",
+"underlying": "Nifty Growth Sectors 15"
+},
+"HDFCQUAL": {
+"name": "HDFC NIFTY100 Quality 30 ETF",
+"secName": "HDFCAMC-HDFCQUAL",
+"listed": "29-Sep-22",
+"isin": "INF179KC1DL6",
+"assetType": "EQUITY",
+"underlying": "Nifty 100 Quality 30"
+},
+"HDFCLOWVOL": {
+"name": "HDFC NIFTY100 Low Volatility 30 ETF",
+"secName": "HDFCAMC-HDFCLOWVOL",
+"listed": "17-Oct-22",
+"isin": "INF179KC1HU8",
+"assetType": "EQUITY",
+"underlying": "Nifty 100 Low Volatility 30"
+},
+"HDFCMOMENT": {
+"name": "HDFC NIFTY200 Momentum 30 ETF",
+"secName": "HDFCAMC-HDFCMOMENT",
+"listed": "17-Oct-22",
+"isin": "INF179KC1HV6",
+"assetType": "EQUITY",
+"underlying": "Nifty 200 Momentum 30"
+},
+"HDFCNIFIT": {
+"name": "HDFC NIFTY IT ETF",
+"secName": "HDFCAMC-HDFCNIFIT",
+"listed": "22-Nov-22",
+"isin": "INF179KC1IA8",
+"assetType": "EQUITY",
+"underlying": "Nifty IT"
+},
+"HDFCPVTBAN": {
+"name": "HDFC NIFTY Private Bank ETF",
+"secName": "HDFCAMC-HDFCPVTBAN",
+"listed": "22-Nov-22",
+"isin": "INF179KC1HZ7",
+"assetType": "EQUITY",
+"underlying": "Nifty Private Bank"
+},
+"FINIETF": {
+"name": "ICICI Prudential Nifty Financial Services Ex-Bank ETF",
+"secName": "ICICIPRAMC-ICICIFIN",
+"listed": "30-Nov-22",
+"isin": "INF109KC17L8",
+"assetType": "EQUITY",
+"underlying": "Nifty Financial Services Ex-Bank"
+},
+"SILVER1": {
+"name": "Kotak Silver ETF",
+"secName": "KOTAKMAMC-KOTAKSILVE",
+"listed": "14-Dec-22",
+"isin": "INF174KA1ZD3",
+"assetType": "COMMODITY",
+"underlying": "SILVER"
+},
+"GSEC10IETF": {
+"name": "ICICI Prudential Nifty 10 yr Benchmark G-Sec ETF",
+"secName": "ICICIPRAMC-ICICI10GS",
+"listed": "16-Dec-22",
+"isin": "INF109KC18O0",
+"assetType": "DEBT",
+"underlying": "GSECS/GILT"
+},
+"EBBETF0433": {
+"name": "BHARAT Bond ETF-April 2033",
+"secName": "EDELAMC-EBBETF0433",
+"listed": "16-Dec-22",
+"isin": "INF754K01QX0",
+"assetType": "DEBT",
+"underlying": "Bond"
+},
+"COMMOIETF": {
+"name": "ICICI Prudential Nifty Commodities ETF",
+"secName": "ICICIPRAMC-ICICICOMMO",
+"listed": "21-Dec-22",
+"isin": "INF109KC19O8",
+"assetType": "EQUITY",
+"underlying": "Nifty Commodities"
+},
+"BANKADD": {
+"name": "DSP Nifty Bank ETF",
+"secName": "DSPAMC-DSPBANK",
+"listed": "06-Jan-23",
+"isin": "INF740KA1RX3",
+"assetType": "EQUITY",
+"underlying": "Nifty Bank"
+},
+"LIQUID1": {
+"name": "Kotak Nifty 1D Rate Liquid ETF",
+"secName": "KOTAKMAMC-KOTAKLIQ",
+"listed": "01-Feb-23",
+"isin": "INF174KA1LV5",
+"assetType": "DEBT",
+"underlying": "Overnight ETFs and Liquid ETF"
+},
+"HDFCSML250": {
+"name": "HDFC NIFTY Smallcap 250 ETF",
+"secName": "HDFCAMC-HDFCSML250",
+"listed": "21-Feb-23",
+"isin": "INF179KC1FB2",
+"assetType": "EQUITY",
+"underlying": "Nifty Smallcap 250"
+},
+"HDFCMID150": {
+"name": "HDFC NIFTY Midcap 150 ETF",
+"secName": "HDFCAMC-HDFCMID150",
+"listed": "21-Feb-23",
+"isin": "INF179KC1HT0",
+"assetType": "EQUITY",
+"underlying": "Nifty Midcap 150"
+},
+"HDFCBSE500": {
+"name": "HDFC S&P BSE 500 ETF",
+"secName": "HDFCAMC-HDFCBSE500",
+"listed": "21-Feb-23",
+"isin": "INF179KC1EZ4",
+"assetType": "EQUITY",
+"underlying": "BSE 500"
+},
+"GOLDETF": {
+"name": "Mirae Asset Gold ETF",
+"secName": "MIRAEAMC-MAGOLDETF",
+"listed": "24-Feb-23",
+"isin": "INF769K01JP9",
+"assetType": "COMMODITY",
+"underlying": "GOLD"
+},
+"ABSLLIQUID": {
+"name": "Aditya Birla Sun Life CRISIL Overnight Fund AI ETF",
+"secName": "BIRLASLAMC-ABSLLIQUID",
+"listed": "16-Mar-23",
+"isin": "INF209KB18T9",
+"assetType": "DEBT",
+"underlying": "Overnight ETFs and Liquid ETF"
+},
+"PSUBNKIETF": {
+"name": "ICICI Prudential Nifty PSU Bank ETF",
+"secName": "ICICIPRAMC-PSUBANKICI",
+"listed": "21-Mar-23",
+"isin": "INF109KC10S8",
+"assetType": "EQUITY",
+"underlying": "Nifty PSU Bank"
+},
+"SENSEXAXIS": {
+"name": "AXIS S&P BSE SENSEX ETF",
+"secName": "AXISAMC-SENSEXAXIS",
+"listed": "29-Mar-23",
+"isin": "INF846K010Q0",
+"assetType": "EQUITY",
+"underlying": "BSE Sensex"
+},
+"LOWVOL": {
+"name": "Mirae Asset Nifty 100 Low Volatility 30 ETF",
+"secName": "MIRAEAMC-MANV30F",
+"listed": "31-Mar-23",
+"isin": "INF769K01JU9",
+"assetType": "EQUITY",
+"underlying": "Nifty 100 Low Volatility 30"
+},
+"GSEC10YEAR": {
+"name": "Mirae Asset Nifty 8-13 yr G-Sec ETF",
+"secName": "MIRAEAMC-MAGS813ETF",
+"listed": "10-Apr-23",
+"isin": "INF769K01KF8",
+"assetType": "DEBT",
+"underlying": "GSECS/GILT"
+},
+"SILVERBETA": {
+"name": "UTI Silver Exchange Traded Fund (UTI Silver ETF)",
+"secName": "UTIAMC-SILVERBETA",
+"listed": "20-Apr-23",
+"isin": "INF789F1AYK6",
+"assetType": "COMMODITY",
+"underlying": "SILVER"
+},
+"GOLDADD": {
+"name": "DSP Gold ETF",
+"secName": "DSPAMC - DSPGOLD",
+"listed": "05-May-23",
+"isin": "INF740KA1ZP2",
+"assetType": "COMMODITY",
+"underlying": "GOLD"
+},
+"SILVERAG": {
+"name": "Mirae Asset Silver ETF",
+"secName": "MIRAEAMC-MASILVER",
+"listed": "15-Jun-23",
+"isin": "INF769K01KG6",
+"assetType": "COMMODITY",
+"underlying": "SILVER"
+},
+"ITADD": {
+"name": "DSP Nifty IT ETF",
+"secName": "DSPAMC - DSPIT",
+"listed": "13-Jul-23",
+"isin": "INF740KA1SX1",
+"assetType": "EQUITY",
+"underlying": "Nifty IT"
+},
+"BANKETF": {
+"name": "Mirae Asset Nifty Bank ETF",
+"secName": "MIRAEAMC-BANKETF",
+"listed": "26-Jul-23",
+"isin": "INF769K01KR3",
+"assetType": "EQUITY",
+"underlying": "Nifty Bank"
+},
+"LIQUID": {
+"name": "Mirae Asset Nifty 1D Rate Liquid ETF",
+"secName": "MIRAEAMC-LIQUID",
+"listed": "31-Jul-23",
+"isin": "INF769K01KS1",
+"assetType": "DEBT",
+"underlying": "Overnight ETFs and Liquid ETF"
+},
+"PVTBANKADD": {
+"name": "DSP Nifty Private Bank ETF",
+"secName": "DSPAMC-DSPPVBKETF",
+"listed": "02-Aug-23",
+"isin": "INF740KA1TA7",
+"assetType": "EQUITY",
+"underlying": "Nifty Private Bank"
+},
+"PSUBANKADD": {
+"name": "DSP Nifty PSU Bank ETF",
+"secName": "DSPAMC-DSPPSBKETF",
+"listed": "02-Aug-23",
+"isin": "INF740KA1SY9",
+"assetType": "EQUITY",
+"underlying": "Nifty PSU Bank"
+},
+"SENSEXADD": {
+"name": "DSP S&P BSE Sensex ETF",
+"secName": "DSPAMC-DSPSENXETF",
+"listed": "02-Aug-23",
+"isin": "INF740KA1SZ6",
+"assetType": "EQUITY",
+"underlying": "BSE Sensex"
+},
+"QUAL30IETF": {
+"name": "ICICI Prudential Nifty 200 Quality 30 ETF",
+"secName": "ICICIPRAMC-ICICIQTY30",
+"listed": "10-Aug-23",
+"isin": "INF109KC18V5",
+"assetType": "EQUITY",
+"underlying": "Nifty 200 Quality 30"
+},
+"HDFCLIQUID": {
+"name": "HDFC Nifty 1D Rate Liquid ETF",
+"secName": "HDFCAMC-HDFCLIQUID",
+"listed": "31-Aug-23",
+"isin": "INF179KC1JG3",
+"assetType": "DEBT",
+"underlying": "Overnight ETFs and Liquid ETF"
+},
+"MIDCAPBETA": {
+"name": "UTI Nifty Midcap 150 Exchange Traded Fund (ETF)",
+"secName": "UTIAMC-MIDCAPBETA",
+"listed": "05-Sep-23",
+"isin": "INF789F1AYX9",
+"assetType": "EQUITY",
+"underlying": "Nifty Midcap 150"
+},
+"SENSEXETF": {
+"name": "Mirae Asset S&P BSE Sensex ETF",
+"secName": "MIRAEAMC-SENSEXETF",
+"listed": "06-Oct-23",
+"isin": "INF769K01KT9",
+"assetType": "EQUITY",
+"underlying": "BSE Sensex"
+},
+"MONIFTY500": {
+"name": "Motilal Oswal Nifty 500 ETF",
+"secName": "MOTILALAMC-MONIFTY500",
+"listed": "06-Oct-23",
+"isin": "INF247L01BU1",
+"assetType": "EQUITY",
+"underlying": "Nifty 500"
+},
+"ITETF": {
+"name": "Mirae Asset Nifty IT ETF",
+"secName": "MIRAEAMC-ITETF",
+"listed": "27-Oct-23",
+"isin": "INF769K01KV5",
+"assetType": "EQUITY",
+"underlying": "Nifty IT"
+},
+"ALPHAETF": {
+"name": "Mirae Asset Nifty 200 Alpha 30 ETF",
+"secName": "MIRAEAMC-ALPHAETF",
+"listed": "27-Oct-23",
+"isin": "INF769K01KU7",
+"assetType": "EQUITY",
+"underlying": "Nifty 200 Alpha 30"
+},
+"LIQUIDSBI": {
+"name": "SBI NIFTY 1D Rate ETF",
+"secName": "SBIAMC-LIQUIDSBI",
+"listed": "02-Nov-23",
+"isin": "INF200KA13Z8",
+"assetType": "DEBT",
+"underlying": "Overnight ETFs and Liquid ETF"
+},
+"EGOLD": {
+"name": "Edelweiss Gold ETF",
+"secName": "EDELAMC-EGOLD",
+"listed": "10-Nov-23",
+"isin": "INF754K01SE6",
+"assetType": "COMMODITY",
+"underlying": "GOLD"
+},
+"ESILVER": {
+"name": "Edelweiss Silver ETF",
+"secName": "EDELAMC-Esilver",
+"listed": "24-Nov-23",
+"isin": "INF754K01SF3",
+"assetType": "COMMODITY",
+"underlying": "SILVER"
+},
+"BBNPPGOLD": {
+"name": "Baroda BNP Paribas Gold ETF",
+"secName": "BARODABNP-BBNPPGOLD",
+"listed": "19-Dec-23",
+"isin": "INF251K01SU9",
+"assetType": "COMMODITY",
+"underlying": "GOLD"
+},
+"TATSILV": {
+"name": "Tata Silver Exchange Traded Fund",
+"secName": "TATAAML-TATSILV",
+"listed": "17-Jan-24",
+"isin": "INF277KA1984",
+"assetType": "COMMODITY",
+"underlying": "SILVER"
+},
+"TATAGOLD": {
+"name": "Tata Gold Exchange Traded Fund",
+"secName": "TATAAML-TATAGOLD",
+"listed": "17-Jan-24",
+"isin": "INF277KA1976",
+"assetType": "COMMODITY",
+"underlying": "GOLD"
+},
+"LIQUIDCASE": {
+"name": "Zerodha Nifty 1D Rate Liquid ETF",
+"secName": "ZERODHAAMC-LIQUIDCASE",
+"listed": "24-Jan-24",
+"isin": "INF0R8F01034",
+"assetType": "DEBT",
+"underlying": "Overnight ETFs and Liquid ETF"
+},
+"NIFTYBETF": {
+"name": "Bajaj Finserv Nifty 50 ETF",
+"secName": "BFAM-NIFTYBETF",
+"listed": "29-Jan-24",
+"isin": "INF0QA701722",
+"assetType": "EQUITY",
+"underlying": "Nifty 50"
+},
+"BANKBETF": {
+"name": "Bajaj Finserv Nifty Bank ETF",
+"secName": "BFAM-BANKBETF",
+"listed": "29-Jan-24",
+"isin": "INF0QA701714",
+"assetType": "EQUITY",
+"underlying": "Nifty Bank"
+},
+"ITBETA": {
+"name": "UTI Nifty IT ETF",
+"secName": "UTIAMC -ITBETA",
+"listed": "01-Feb-24",
+"isin": "INF789F1AZD8",
+"assetType": "EQUITY",
+"underlying": "Nifty IT"
+},
+"GILT10BETA": {
+"name": "UTI Nifty 10 yr Benchmark G-Sec ETF",
+"secName": "UTIAMC-GILT10BETA",
+"listed": "02-Feb-24",
+"isin": "INF789F1AZF3",
+"assetType": "DEBT",
+"underlying": "GSECS/GILT"
+},
+"GILT5BETA": {
+"name": "UTI Nifty 5 yr Benchmark G-Sec ETF",
+"secName": "UTIAMC-GILT5BETA",
+"listed": "02-Feb-24",
+"isin": "INF789F1AZE6",
+"assetType": "DEBT",
+"underlying": "GSECS/GILT"
+},
+"HEALTHADD": {
+"name": "DSP Nifty Healthcare ETF",
+"secName": "DSPAMC-HEALTHADD",
+"listed": "07-Feb-24",
+"isin": "INF740KA1ZG1",
+"assetType": "EQUITY",
+"underlying": "Nifty Healthcare"
+},
+"HDFCPSUBK": {
+"name": "HDFC NIFTY PSU BANK ETF",
+"secName": "HDFCAMCHDFCPSUBK",
+"listed": "07-Feb-24",
+"isin": "INF179KC1HW4",
+"assetType": "EQUITY",
+"underlying": "Nifty PSU Bank"
+},
+"LICNMID100": {
+"name": "LIC MF Nifty Midcap 100 ETF",
+"secName": "LICNAMC-LICNMID100",
+"listed": "19-Feb-24",
+"isin": "INF767K01RN1",
+"assetType": "EQUITY",
+"underlying": "Nifty Midcap 100"
+},
+"SMALLCAP": {
+"name": "Mirae Asset Nifty Smallcap 250 Momentum Quality 100 ETF",
+"secName": "MIRAEAMC-SMALLCAP",
+"listed": "29-Feb-24",
+"isin": "INF769K01LC3",
+"assetType": "EQUITY",
+"underlying": "Nifty Smallcap 250 Momentum Quality 100"
+},
+"GOLDCASE": {
+"name": "Zerodha Gold ETF",
+"secName": "ZERODHAAMC-GOLDCASE",
+"listed": "01-Mar-24",
+"isin": "INF0R8F01042",
+"assetType": "COMMODITY",
+"underlying": "GOLD"
+},
+"MOREALTY": {
+"name": "Motilal Oswal Nifty Realty ETF",
+"secName": "MOTILALAMC-MOREALTY",
+"listed": "21-Mar-24",
+"isin": "INF247L01CI4",
+"assetType": "EQUITY",
+"underlying": "Nifty Realty"
+},
+"MOSMALL250": {
+"name": "Motilal Oswal Nifty Smallcap 250 ETF",
+"secName": "MOTILALAMC-MOSMALL250",
+"listed": "21-Mar-24",
+"isin": "INF247L01CH6",
+"assetType": "EQUITY",
+"underlying": "Nifty Smallcap 250"
+},
+"LIQUIDADD": {
+"name": "DSP S&P BSE Liquid Rate ETF",
+"secName": "DSPAMC-LIQUIDADD",
+"listed": "03-Apr-24",
+"isin": "INF740KA1UM0",
+"assetType": "DEBT",
+"underlying": "Overnight ETFs and Liquid ETF"
+},
+"ABSLPSE": {
+"name": "Aditya Birla Sun Life Nifty PSE ETF",
+"secName": "BIRLASLAMC-ABSLPSE",
+"listed": "23-May-24",
+"isin": "INF209KB19Z4",
+"assetType": "EQUITY",
+"underlying": "Nifty PSE"
+},
+"MIDSMALL": {
+"name": "Mirae Asset Nifty MidSmallcap400 Momentum Quality 100 ETF",
+"secName": "MIRAEAMC-MIDSMALL",
+"listed": "28-May-24",
+"isin": "INF769K01LJ8",
+"assetType": "EQUITY",
+"underlying": "Nifty MidSmallcap400 Momentum Quality 100"
+},
+"LIQUIDBETF": {
+"name": "Bajaj Finserv Nifty 1D Rate Liquid ETF - Growth",
+"secName": "BFAM-LIQUIDBETF",
+"listed": "03-Jun-24",
+"isin": "INF0QA701854",
+"assetType": "DEBT",
+"underlying": "Overnight ETFs and Liquid ETF"
+},
+"TOP100CASE": {
+"name": "Zerodha Nifty 100 ETF",
+"secName": "ZERODHAAMC-TOP100CASE",
+"listed": "19-Jun-24",
+"isin": "INF0R8F01067",
+"assetType": "EQUITY",
+"underlying": "Nifty 100"
+},
+"MID150CASE": {
+"name": "Zerodha Nifty Midcap 150 ETF",
+"secName": "ZERODHAAMC-MID150CASE",
+"listed": "19-Jun-24",
+"isin": "INF0R8F01059",
+"assetType": "EQUITY",
+"underlying": "Nifty Midcap 150"
+},
+"BBNPNBETF": {
+"name": "Baroda BNP Paribas NIFTY Bank ETF",
+"secName": "BARODABNP - BBNPNBETF",
+"listed": "24-Jun-24",
+"isin": "INF251K01TL6",
+"assetType": "EQUITY",
+"underlying": "NIFTY Bank"
+},
+"SBISILVER": {
+"name": "SBI SILVER ETF",
+"secName": "SBIAMC - SBISILVER",
+"listed": "08-Jul-24",
+"isin": "INF200KB1217",
+"assetType": "COMMODITY",
+"underlying": "SILVER"
+},
+"LIQUIDSHRI": {
+"name": "SHRIRAM NIFTY 1D RATE LIQUID ETF",
+"secName": "SHRIRAM - LIQUIDSHRI",
+"listed": "09-Jul-24",
+"isin": "INF680P01422",
+"assetType": "DEBT",
+"underlying": "Overnight ETFs and Liquid ETF"
+},
+"ABGSEC": {
+"name": "Aditya Birla Sun Life CRISIL Broad Based Gilt ETF",
+"secName": "BIRLASLAMC - ABGSEC",
+"listed": "10-Jul-24",
+"isin": "INF209KC1134",
+"assetType": "DEBT",
+"underlying": "GSECS/GILT"
+},
+"EVINDIA": {
+"name": "Nifty EV and New Age Automotive Total Return Index",
+"secName": "MIRAEAMC - EVINDIA",
+"listed": "16-Jul-24",
+"isin": "INF769K01LQ3",
+"assetType": "EQUITY",
+"underlying": "Nifty EV and New Age Automotive"
+},
+"SBIEQLWT50": {
+"name": "Nifty50 Equal Weight",
+"secName": "SBIAMC-SBIEQLWT50",
+"listed": "23-Jul-24",
+"isin": "INF200KB1282",
+"assetType": "EQUITY",
+"underlying": "Nifty 50 Equal Weight"
+},
+"OILIETF": {
+"name": "Nifty Oil & Gas Index",
+"secName": "ICICIPRAMC - OILIETF",
+"listed": "24-Jul-24",
+"isin": "INF109KC18W3",
+"assetType": "EQUITY",
+"underlying": "Nifty Oil & Gas"
+},
+"GROWWEV": {
+"name": "Nifty EV and New Age Automotive Index",
+"secName": "GROWWAMC - GROWWEV",
+"listed": "12-Aug-24",
+"isin": "INF666M01IH2",
+"assetType": "EQUITY",
+"underlying": "Nifty EV and New Age Automotive"
+},
+"GSEC10ABSL": {
+"name": "CRISIL 10 Year Gilt ETF",
+"secName": "BIRLASLAMC - GSEC10ABSL",
+"listed": "19-Aug-24",
+"isin": "INF209KC1142",
+"assetType": "DEBT",
+"underlying": "GSECS/GILT"
+},
+"METALIETF": {
+"name": "Nifty Metal Index",
+"secName": "ICICIPRAMC - METALIETF",
+"listed": "20-Aug-24",
+"isin": "INF109KC19W1",
+"assetType": "EQUITY",
+"underlying": "Nifty Metal"
+},
+"MODEFENCE": {
+"name": "Nifty India Defence Total Return Index",
+"secName": "MOTILALAMC - MODEFENCE",
+"listed": "27-Aug-24",
+"isin": "INF247L01DJ0",
+"assetType": "EQUITY",
+"underlying": "Nifty India Defence"
+},
+"MULTICAP": {
+"name": "Nifty500 Multicap 50:25:25 Index",
+"secName": "MIRAEAMC - MULTICAP",
+"listed": "05-Sep-24",
+"isin": "INF769K01LX9",
+"assetType": "EQUITY",
+"underlying": "Nifty 500 Multicap 50:25:25"
+},
+"TOP10ADD": {
+"name": "Nifty Top 10 Equal Weight Index",
+"secName": "DSPAMC - TOP10ADD",
+"listed": "11-Sep-24",
+"isin": "INF740KA1UR9",
+"assetType": "EQUITY",
+"underlying": "Nifty Top 10 Equal Weight"
+},
+"EBANKNIFTY": {
+"name": "Edelweiss Nifty Bank ETF",
+"secName": "EDELAMC - EBANKNIFTY",
+"listed": "16-Sep-24",
+"isin": "INF754K01TE4",
+"assetType": "EQUITY",
+"underlying": "Nifty Bank"
+},
+"GROWWLIQID": {
+"name": "Nifty 1D Rate Index",
+"secName": "GROWWAMC - GROWWLIQID",
+"listed": "26-Sep-24",
+"isin": "INF666M01IP5",
+"assetType": "DEBT",
+"underlying": "Overnight ETFs and Liquid ETF"
+},
+"MOMENTUM50": {
+"name": "Nifty 500 Momentum 50 Total Return Index",
+"secName": "MOTILALAMC - MOMENTUM50",
+"listed": "30-Sep-24",
+"isin": "INF247L01DK8",
+"assetType": "EQUITY",
+"underlying": "Nifty 500 Momentum 50"
+},
+"BANKPSU": {
+"name": "Nifty PSU Bank Total Return Index",
+"secName": "MIRAEAMC - BANKPSU",
+"listed": "08-Oct-24",
+"isin": "INF769K01LZ4",
+"assetType": "EQUITY",
+"underlying": "Nifty PSU Bank"
+},
+"METAL": {
+"name": "Nifty Metal Total Return Index",
+"secName": "MIRAEAMC - METAL",
+"listed": "09-Oct-24",
+"isin": "INF769K01LY7",
+"assetType": "EQUITY",
+"underlying": "Nifty Metal"
+},
+"GROWWDEFNC": {
+"name": "Nifty India Defence Index- Total Return Index",
+"secName": "GROWWAMC - GROWWDEFNC",
+"listed": "11-Oct-24",
+"isin": "INF666M01IO8",
+"assetType": "EQUITY",
+"underlying": "Nifty India Defence"
+},
+"VAL30IETF": {
+"name": "Nifty200 Value 30 Index",
+"secName": "ICICIPRAMC - VAL30IETF",
+"listed": "22-Oct-24",
+"isin": "INF109KC16X5",
+"assetType": "EQUITY",
+"underlying": "Nifty 200 Value 30"
+},
+"GROWWGOLD": {
+"name": "Commodity",
+"secName": "GROWWAMC - GROWWGOLD",
+"listed": "24-Oct-24",
+"isin": "INF666M01OE7",
+"assetType": "COMMODITY",
+"underlying": "GOLD"
+},
+"EMULTIMQ": {
+"name": "Nifty500 Multicap Momentum Quality 50 Total Return Index",
+"secName": "EDELAMC - EMULTIMQ",
+"listed": "07-Nov-24",
+"isin": "INF754K01TF1",
+"assetType": "EQUITY",
+"underlying": "Nifty 500 Multicap Momentum Quality 50"
+},
+"LIQUIDPLUS": {
+"name": "Nifty 1D Rate Index",
+"secName": "MIRAEAMC - LIQUIDPLUS",
+"listed": "13-Nov-24",
+"isin": "INF769K01MY5",
+"assetType": "DEBT",
+"underlying": "Overnight ETFs and Liquid ETF"
+},
+"CONSUMER": {
+"name": "Nifty India New AgeConsumption",
+"secName": "MIRAEAMC - CONSUMER",
+"listed": "01-Jan-25",
+"isin": "INF769K01NS5",
+"assetType": "EQUITY",
+"underlying": "Nifty India New Age Consumption"
+},
+"ECAPINSURE": {
+"name": "BSE Capital Markets & Insurance Total Return Index",
+"secName": "EDELAMC - ECAPINSURE",
+"listed": "06-Jan-25",
+"isin": "INF754K01TX4",
+"assetType": "EQUITY",
+"underlying": "BSE Capital Markets & Insurance"
+},
+"NEXT30ADD": {
+"name": "BSE SENSEX Next 30 Index",
+"secName": "DSPAMC - NEXT30ADD",
+"listed": "05-Feb-25",
+"isin": "INF740KA1VE5",
+"assetType": "EQUITY",
+"underlying": "BSE SENSEX Next 30"
+},
+"GROWWRAIL": {
+"name": "Nifty India Railways PSU Index",
+"secName": "GROWWAMC - GROWWRAIL",
+"listed": "07-Feb-25",
+"isin": "INF666M01JJ6",
+"assetType": "EQUITY",
+"underlying": "Nifty India Railways PSU"
+},
+"UNIONGOLD": {
+"name": "Commodity Gold",
+"secName": "UNIONAMC - UNIONGOLD",
+"listed": "21-Feb-25",
+"isin": "INF582M01KS4",
+"assetType": "COMMODITY",
+"underlying": "GOLD"
+},
+"MSCIINDIA": {
+"name": "MSCI India Index",
+"secName": "KOTAKMAMC - MSCIINDIA",
+"listed": "27-Feb-25",
+"isin": "INF174KA1VD2",
+"assetType": "EQUITY",
+"underlying": "MSCI India"
+},
+"GROWWN200": {
+"name": "Nifty 200 Index- Total Return Index",
+"secName": "GROWWAMC - GROWWN200",
+"listed": "28-Feb-25",
+"isin": "INF666M01JV1",
+"assetType": "EQUITY",
+"underlying": "Nifty 200"
+},
+"NIFTY100EW": {
+"name": "Nifty 100 Equal Weight Index",
+"secName": "KOTAKMAMC - NIFTY100EW",
+"listed": "04-Mar-25",
+"isin": "INF174KA1UW4",
+"assetType": "EQUITY",
+"underlying": "Nifty 100 Equal Weight"
+},
+"AONETOTAL": {
+"name": "Nifty Total Market Index",
+"secName": "AONEAMC - AONETOTAL",
+"listed": "05-Mar-25",
+"isin": "INF1J2R01015",
+"assetType": "EQUITY",
+"underlying": "Nifty Total Market"
+},
+"MOCAPITAL": {
+"name": "Nifty Capital Market Total Return Index",
+"secName": "MOTILALAMC - MOCAPITAL",
+"listed": "13-Mar-25",
+"isin": "INF247L01EV3",
+"assetType": "EQUITY",
+"underlying": "Nifty Capital Market"
+},
+"GOLD360": {
+"name": "Commodity-Gold",
+"secName": "360ONEAMC - GOLD360",
+"listed": "17-Mar-25",
+"isin": "INF579M01BB5",
+"assetType": "COMMODITY",
+"underlying": "GOLD"
+},
+"SELECTIPO": {
+"name": "BSE Select IPO Index",
+"secName": "MIRAEAMC - SELECTIPO",
+"listed": "17-Mar-25",
+"isin": "INF769K01ON4",
+"assetType": "EQUITY",
+"underlying": "BSE Select IPO"
+},
+"EQUAL200": {
+"name": "BSE 200 Equal Weight",
+"secName": "MIRAEAMC - EQUAL200",
+"listed": "17-Mar-25",
+"isin": "INF769K01OA1",
+"assetType": "EQUITY",
+"underlying": "BSE 200 Equal Weight"
+},
+"CASHIETF": {
+"name": "BSE Liquid Rate Index",
+"secName": "ICICIPRAMC - CASHIETF",
+"listed": "19-Mar-25",
+"isin": "INF109K1A021",
+"assetType": "DEBT",
+"underlying": "Overnight ETFs and Liquid ETF"
+},
+"VALUEAXIS": {
+"name": "Nifty500 Value 50 TRI",
+"secName": "AXISAMC-VALUEAXIS",
+"listed": "20-Mar-25",
+"isin": "INF846KA1119",
+"assetType": "EQUITY",
+"underlying": "Nifty 500 Value 50"
+},
+"SILVERCASE": {
+"name": "Commodity-Silver",
+"secName": "ZERODHAAMC - SILVERCASE",
+"listed": "26-Mar-25",
+"isin": "INF0R8F01091",
+"assetType": "COMMODITY",
+"underlying": "SILVER"
+},
+"SBIPSUBNK": {
+"name": "BSE PSU Bank Index TRI",
+"secName": "SBIAMC-SBIPSUBNK",
+"listed": "27-Mar-25",
+"isin": "INF200KB1712",
+"assetType": "EQUITY",
+"underlying": "BSE PSU Bank"
+},
+"MID150": {
+"name": "Nifty Midcap 150 Index",
+"secName": "KOTAKMAMC - MID150",
+"listed": "28-Mar-25",
+"isin": "INF174KA1VW2",
+"assetType": "EQUITY",
+"underlying": "Nifty Midcap 150"
+},
+"AONELIQUID": {
+"name": "Nifty 1D Rate Index",
+"secName": "AONEAMC - AONELIQUID",
+"listed": "28-Mar-25",
+"isin": "INF1J2R01056",
+"assetType": "DEBT",
+"underlying": "Overnight ETFs and Liquid ETF"
+},
+"SILVER360": {
+"name": "Commodity-Silver",
+"secName": "360ONEAMC - SILVER360",
+"listed": "04-Apr-25",
+"isin": "INF579M01BC3",
+"assetType": "COMMODITY",
+"underlying": "SILVER"
+},
+"EVIETF": {
+"name": "Nifty EV & New Age Automotive ETF",
+"secName": "ICICIPRAMC - EVIETF",
+"listed": "15-Apr-25",
+"isin": "INF109K1A153",
+"assetType": "EQUITY",
+"underlying": "Nifty EV and New Age Automotive"
+},
+"GROWWMOM50": {
+"name": "Nifty 500 Momentum 50 Index- Total Return Index",
+"secName": "GROWWAMC - GROWWMOM50",
+"listed": "24-Apr-25",
+"isin": "INF666M01KJ4",
+"assetType": "EQUITY",
+"underlying": "Nifty 500 Momentum 50"
+},
+"MON50EQUAL": {
+"name": "Nifty 50 Equal Weight Total Return Index",
+"secName": "MOTILALAMC - MON50EQUAL",
+"listed": "07-May-25",
+"isin": "INF247L01FC0",
+"assetType": "EQUITY",
+"underlying": "NIFTY 50 Equal Weight"
+},
+"MONEXT50": {
+"name": "Nifty Next 50 Total Return Index",
+"secName": "MOTILALAMC - MONEXT50",
+"listed": "14-May-25",
+"isin": "INF247L01FD8",
+"assetType": "EQUITY",
+"underlying": "Nifty Next 50"
+},
+"EQUAL50": {
+"name": "Nifty50 Equal Weight",
+"secName": "MIRAEAMC - EQUAL50",
+"listed": "15-May-25",
+"isin": "INF769K01OO2",
+"assetType": "EQUITY",
+"underlying": "Nifty 50 Equal Weight"
+},
+"MOINFRA": {
+"name": "BSE India Infrastructure Total Return Index",
+"secName": "MOTILALAMC - MOINFRA",
+"listed": "21-May-25",
+"isin": "INF247L01FL1",
+"assetType": "EQUITY",
+"underlying": "BSE India Infrastructure"
+},
+"GROWWSLVR": {
+"name": "Commodity-Silver",
+"secName": "GROWWAMC - GROWWSLVR",
+"listed": "23-May-25",
+"isin": "INF666M01OF4",
+"assetType": "COMMODITY",
+"underlying": "SILVER"
+},
+"AONENIFTY": {
+"name": "Nifty 50 Index",
+"secName": "AONEAMC - AONENIFTY",
+"listed": "28-May-25",
+"isin": "INF1J2R01064",
+"assetType": "EQUITY",
+"underlying": "Nifty 50"
+},
+"MOMGF": {
+"name": "Nifty India Manufacturing Total Return Index",
+"secName": "MOTILALAMC - MOMGF",
+"listed": "28-May-25",
+"isin": "INF247L01FK3",
+"assetType": "EQUITY",
+"underlying": "Nifty India Manufacturing"
+},
+"MOPSE": {
+"name": "Nifty PSE Total Return Index",
+"secName": "MOTILALAMC - MOPSE",
+"listed": "05-Jun-25",
+"isin": "INF247L01FO5",
+"assetType": "EQUITY",
+"underlying": "Nifty PSE"
+},
+"MOTOUR": {
+"name": "Nifty India Tourism Total Return Index",
+"secName": "MOTILALAMC - MOTOUR",
+"listed": "12-Jun-25",
+"isin": "INF247L01FP2",
+"assetType": "EQUITY",
+"underlying": "Nifty India Tourism"
+},
+"SNXT30BEES": {
+"name": "BSE Sensex Next 30 Index",
+"secName": "NIPPONAMC - SNXT30BEES",
+"listed": "13-Jun-25",
+"isin": "INF204KC1EZ3",
+"assetType": "EQUITY",
+"underlying": "BSE Sensex Next 30"
+},
+"GROWWLOVOL": {
+"name": "Nifty 500 Low Volatility 50 Index   TRI",
+"secName": "GROWWAMC - GROWWLOVOL",
+"listed": "17-Jun-25",
+"isin": "INF666M01LB9",
+"assetType": "EQUITY",
+"underlying": "Nifty 500 Low Volatility 50"
+},
+"TOP15IETF": {
+"name": "Nifty Top 15 Equal Weight Index",
+"secName": "ICICIPRAMC - TOP15IETF",
+"listed": "02-Jul-25",
+"isin": "INF109K1A344",
+"assetType": "EQUITY",
+"underlying": "Nifty Top 15 Equal Weight"
+},
+"MOMIDMTM": {
+"name": "Nifty Midcap 150 Momentum 50 Total Return Index",
+"secName": "MOTILALAMC - MOMIDMTM",
+"listed": "03-Jul-25",
+"isin": "INF247L01FQ0",
+"assetType": "EQUITY",
+"underlying": "Nifty Midcap 150 Momentum 50"
+},
+"GROWWNET": {
+"name": "Index",
+"secName": "GROWWAMC - GROWWNET",
+"listed": "03-Jul-25",
+"isin": "INF666M01LI4",
+"assetType": "EQUITY",
+"underlying": "Nifty India Internet"
+},
+"INTERNET": {
+"name": "Equity Index",
+"secName": "MIRAEAMC - INTERNET",
+"listed": "08-Jul-25",
+"isin": "INF769K01PB6",
+"assetType": "EQUITY",
+"underlying": "Nifty India Internet"
+},
+"MOALPHA50": {
+"name": "Nifty Alpha 50 Total Return Index",
+"secName": "MOTILALAMC - MOALPHA50",
+"listed": "10-Jul-25",
+"isin": "INF247L01FR8",
+"assetType": "EQUITY",
+"underlying": "Nifty Alpha 50"
+},
+"QUALITY30": {
+"name": "Nifty200 Quality 30 Index",
+"secName": "KOTAKMAMC - QUALITY30",
+"listed": "18-Jul-25",
+"isin": "INF174KA1WT6",
+"assetType": "EQUITY",
+"underlying": "Nifty 200 Quality 30"
+},
+"GROWWNIFTY": {
+"name": "Nifty 50 Index - TRI",
+"secName": "GROWWAMC - GROWWNIFTY",
+"listed": "22-Jul-25",
+"isin": "INF666M01LL8",
+"assetType": "EQUITY",
+"underlying": "Nifty 50"
+},
+"LIQGRWBEES": {
+"name": "Liquid",
+"secName": "NIPPONAMC - LIQGRWBEES",
+"listed": "25-Jul-25",
+"isin": "INF204KC1FU1",
+"assetType": "DEBT",
+"underlying": "Overnight ETFs and Liquid ETF"
+},
+"MOGOLD": {
+"name": "Domestic Price of Physical Gold",
+"secName": "MOTILALAMC - MOGOLD",
+"listed": "30-Jul-25",
+"isin": "INF247L01FY4",
+"assetType": "COMMODITY",
+"underlying": "GOLD"
+},
+"GROWWPOWER": {
+"name": "BSE Power Index - TRI",
+"secName": "GROWWAMC - GROWWPOWER",
+"listed": "07-Aug-25",
+"isin": "INF666M01LM6",
+"assetType": "EQUITY",
+"underlying": "BSE Power"
+},
+"SBILIQETF": {
+"name": "Nifty 1D Rate Index",
+"secName": "SBIAMC - SBILIQETF",
+"listed": "13-Aug-25",
+"isin": "INF200KB1969",
+"assetType": "DEBT",
+"underlying": "Overnight ETFs and Liquid ETF"
+},
+"MOSILVER": {
+"name": "Domestic Price of Physical Silver",
+"secName": "MOTILALAMC - MOSILVER",
+"listed": "14-Aug-25",
+"isin": "INF247L01FZ1",
+"assetType": "COMMODITY",
+"underlying": "SILVER"
+},
+"LTGILTCASE": {
+"name": "Nifty 8-13 Yr G-Sec Index",
+"secName": "ZERODHAAMC - LTGILTCASE",
+"listed": "20-Aug-25",
+"isin": "INF0R8F01133",
+"assetType": "DEBT",
+"underlying": "GSECS/GILT"
+},
+"GROWWNXT50": {
+"name": "Index",
+"secName": "GROWWAMC - GROWWNXT50",
+"listed": "26-Aug-25",
+"isin": "INF666M01LZ8",
+"assetType": "EQUITY",
+"underlying": "Nifty Next 50"
+},
+"MANUFGBEES": {
+"name": "Nifty India Manufacturing TRI",
+"secName": "NIPPONAMC - MANUFGBEES",
+"listed": "29-Aug-25",
+"isin": "INF204KC1GH6",
+"assetType": "EQUITY",
+"underlying": "Nifty India Manufacturing"
+},
+"ELM250": {
+"name": "Nifty LargeMidcap 250 TRI",
+"secName": "EDELAMC - ELM250",
+"listed": "09-Sep-25",
+"isin": "INF754K01VV4",
+"assetType": "EQUITY",
+"underlying": "Nifty LargeMidcap 250"
+},
+"AONEGOLD": {
+"name": "Domestic price of Gold",
+"secName": "AONEAMC - AONEGOLD",
+"listed": "10-Sep-25",
+"isin": "INF1J2R01114",
+"assetType": "COMMODITY",
+"underlying": "GOLD"
+},
+"SML100CASE": {
+"name": "Nifty Smallcap 100 Index",
+"secName": "ZERODHAAMC - SML100CASE",
+"listed": "12-Sep-25",
+"isin": "INF0R8F01141",
+"assetType": "EQUITY",
+"underlying": "Nifty Smallcap100"
+},
+"GROWWRLTY": {
+"name": "Index",
+"secName": "GROWWAMC - GROWWRLTY",
+"listed": "09-Oct-25",
+"isin": "INF666M01MN2",
+"assetType": "EQUITY",
+"underlying": "Nifty Realty"
+},
+"ELIQUID": {
+"name": "Nifty 1D Rate Index (Debt Index)",
+"secName": "EDELAMC - ELIQUID",
+"listed": "10-Oct-25",
+"isin": "INF754K01VW2",
+"assetType": "DEBT",
+"underlying": "Overnight ETFs and Liquid ETF"
+},
+"FLEXIADD": {
+"name": "Nifty500 Flexicap Quality 30 TRI",
+"secName": "DSPAMC - FLEXIADD",
+"listed": "16-Oct-25",
+"isin": "INF740KA1WU9",
+"assetType": "EQUITY",
+"underlying": "Nifty 500 Flexicap Quality 30"
+},
+"MONIFTY100": {
+"name": "Nifty 100 Total Return Index",
+"secName": "MOTILALAMC - MONIFTY100",
+"listed": "16-Oct-25",
+"isin": "INF247L01GG9",
+"assetType": "EQUITY",
+"underlying": "Nifty 100"
+},
+"MOENERGY": {
+"name": "Nifty Energy Index",
+"secName": "MOTILALAMC - MOENERGY",
+"listed": "16-Oct-25",
+"isin": "INF247L01GH7",
+"assetType": "EQUITY",
+"underlying": "Nifty Energy"
+},
+"MOMENTUM30": {
+"name": "Nifty 200 Momentum 30 Index",
+"secName": "KOTAKMAMC - MOMENTUM30",
+"listed": "17-Oct-25",
+"isin": "INF174KA1XS6",
+"assetType": "EQUITY",
+"underlying": "Nifty 200 Momentum 30"
+},
+"NIFTYCASE": {
+"name": "Nifty Index 50 Index",
+"secName": "ZERODHAAMC - NIFTYCASE",
+"listed": "20-Oct-25",
+"isin": "INF0R8F01166",
+"assetType": "EQUITY",
+"underlying": "Nifty 50"
+},
+"GROWWSC250": {
+"name": "Nifty Smallcap 250 Index - TRI",
+"secName": "GROWWAMC - GROWWSC250",
+"listed": "30-Oct-25",
+"isin": "INF666M01MO0",
+"assetType": "EQUITY",
+"underlying": "Nifty Smallcap 250"
+},
+"CHOICEGOLD": {
+"name": "Gold",
+"secName": "ChoiceAMC - CHOICEGOLD",
+"listed": "10-Nov-25",
+"isin": "INF2KCX01012",
+"assetType": "COMMODITY",
+"underlying": "GOLD"
+},
+"ENERGY": {
+"name": "Nifty Energy",
+"secName": "MIRAEAMC - ENERGY",
+"listed": "13-Nov-25",
+"isin": "INF769K01PR2",
+"assetType": "EQUITY",
+"underlying": "Nifty Energy"
+},
+"SMALL250": {
+"name": "Nifty Smallcap 250",
+"secName": "MIRAEAMC - SMALL250",
+"listed": "13-Nov-25",
+"isin": "INF769K01PQ4",
+"assetType": "EQUITY",
+"underlying": "Nifty Smallcap 250"
+},
+"GROWWMC150": {
+"name": "Nifty Midcap 150 Index - TRI",
+"secName": "GROWWAMC - GROWWMC150",
+"listed": "17-Nov-25",
+"isin": "INF666M01MV5",
+"assetType": "EQUITY",
+"underlying": "Nifty Midcap 150"
+},
+"CHEMICAL": {
+"name": "Nifty Chemicals Index (TRI)",
+"secName": "KOTAKMAMC - CHEMICAL",
+"listed": "19-Nov-25",
+"isin": "INF174KA1XV0",
+"assetType": "EQUITY",
+"underlying": "Nifty Chemicals"
+},
+"MOIPO": {
+"name": "BSE Select IPO Total Return Index",
+"secName": "MOTILALAMC - MOIPO",
+"listed": "20-Nov-25",
+"isin": "INF247L01GI5",
+"assetType": "EQUITY",
+"underlying": "BSE Select IPO"
+},
+"AONETMMQ50": {
+"name": "Nifty Total Market Momentum Quality 50 TRI",
+"secName": "AONEAMC - AONETMMQ50",
+"listed": "27-Nov-25",
+"isin": "INF1J2R01148",
+"assetType": "EQUITY",
+"underlying": "Nifty Total Market Momentum Quality 50"
+},
+"ESENSEX": {
+"name": "BSE Sensex TRI",
+"secName": "EDELAMC - ESENSEX",
+"listed": "27-Nov-25",
+"isin": "INF754K01VY8",
+"assetType": "EQUITY",
+"underlying": "BSE Sensex"
+},
+"ENIFTY": {
+"name": "Nifty 50 TRI",
+"secName": "EDELAMC - ENIFTY",
+"listed": "27-Nov-25",
+"isin": "INF754K01VX0",
+"assetType": "EQUITY",
+"underlying": "Nifty 50"
+},
+"MOSERVICE": {
+"name": "Nifty Services Sector Total Return Index",
+"secName": "MOTILALAMC - MOSERVICE",
+"listed": "27-Nov-25",
+"isin": "INF247L01GJ3",
+"assetType": "EQUITY",
+"underlying": "Nifty Services Sector"
+},
+"MSCIADD": {
+"name": "MSCI India Index",
+"secName": "DSPAMC - MSCIADD",
+"listed": "01-Dec-25",
+"isin": "INF740KA1WV7",
+"assetType": "EQUITY",
+"underlying": "MSCI India"
+},
+"MOMNC": {
+"name": "Nifty MNC ETF Total Return Index",
+"secName": "MOTILALAMC - MOMNC",
+"listed": "03-Dec-25",
+"isin": "INF247L01GK1",
+"assetType": "EQUITY",
+"underlying": "Nifty MNC ETF"
+},
+"GROWWCAPM": {
+"name": "Nifty Capital Markets Index",
+"secName": "GROWWAMC - GROWWCAPM",
+"listed": "04-Dec-25",
+"isin": "INF666M01MM4",
+"assetType": "EQUITY",
+"underlying": "Nifty Capital Market"
+},
+"GOLDBND": {
+"name": "Commodity - Gold",
+"secName": "BANDHANAMC - GOLDBND",
+"listed": "12-Dec-25",
+"isin": "INF194KB1KJ7",
+"assetType": "COMMODITY",
+"underlying": "GOLD"
+},
+"SILVERBND": {
+"name": "Commodity - Silver",
+"secName": "BANDHANAMC - SILVERBND",
+"listed": "12-Dec-25",
+"isin": "INF194KB1KI9",
+"assetType": "COMMODITY",
+"underlying": "SILVER"
+},
+"SMALLADD": {
+"name": "Nifty Smallcap 250 Index",
+"secName": "DSPAMC - SMALLADD",
+"listed": "18-Dec-25",
+"isin": "INF740KA1WX3",
+"assetType": "EQUITY",
+"underlying": "Nifty Smallcap 250"
+},
+"MIDCAPADD": {
+"name": "Nifty Midcap 150 Index",
+"secName": "DSPAMC - MIDCAPADD",
+"listed": "18-Dec-25",
+"isin": "INF740KA1WW5",
+"assetType": "EQUITY",
+"underlying": "Nifty Midcap 150"
+},
+"DIVIDEND": {
+"name": "BSE 500 Dividend Leaders",
+"secName": "MIRAEAMC - DIVIDEND",
+"listed": "19-Dec-25",
+"isin": "INF769K01PY8",
+"assetType": "EQUITY",
+"underlying": "BSE 500 Dividend Leaders 50"
+},
+"TOP20": {
+"name": "Nifty Top 20 Equal Weight",
+"secName": "MIRAEAMC - TOP20",
+"listed": "19-Dec-25",
+"isin": "INF769K01PZ5",
+"assetType": "EQUITY",
+"underlying": "Nifty Top 20 Equal Weight"
+},
+"GROWWMETAL": {
+"name": "Nifty Metal Index",
+"secName": "GROWWAMC - GROWWMETAL",
+"listed": "23-Dec-25",
+"isin": "INF666M01NI0",
+"assetType": "EQUITY",
+"underlying": "Nifty Metal"
+},
+"TWCGOLDETF": {
+"name": "Commodity",
+"secName": "WEALTH - TWCGOLDETF",
+"listed": "02-Jan-26",
+"isin": "INF2F0001370",
+"assetType": "COMMODITY",
+"underlying": "GOLD"
+},
+"NEXT50ADD": {
+"name": "Nifty Next 50 TRI",
+"secName": "DSPAMC - NEXT50ADD",
+"listed": "09-Jan-26",
+"isin": "INF740KA1XU7",
+"assetType": "EQUITY",
+"underlying": "Nifty Next 50"
+},
+"NEXT50ETF": {
+"name": "Nifty Next 50 Index",
+"secName": "KOTAKMAMC - NEXT50ETF",
+"listed": "14-Jan-26",
+"isin": "INF174KA1YO3",
+"assetType": "EQUITY",
+"underlying": "Nifty Next 50"
+},
+"GROWWCHEM": {
+"name": "Nifty Chemicals Index - TRI",
+"secName": "GROWWAMC - GROWWCHEM",
+"listed": "16-Jan-26",
+"isin": "INF666M01NP5",
+"assetType": "EQUITY",
+"underlying": "Nifty Chemicals"
+},
+"GROWWPSE": {
+"name": "Nifty PSE Index - TRI",
+"secName": "GROWWAMC - GROWWPSE",
+"listed": "11-Feb-26",
+"isin": "INF666M01NQ3",
+"assetType": "EQUITY",
+"underlying": "Nifty PSE"
+},
+"HEALTHCARE": {
+"name": "Nifty 500 Healthcare Index",
+"secName": "MIRAEAMC - HEALTHCARE",
+"listed": "16-Feb-26",
+"isin": "INF769K01QA6",
+"assetType": "EQUITY",
+"underlying": "Nifty 500 Healthcare"
+},
+"INFRA": {
+"name": "Nifty India Infrastructure & Logistics",
+"secName": "MIRAEAMC - INFRA",
+"listed": "18-Feb-26",
+"isin": "INF769K01QB4",
+"assetType": "EQUITY",
+"underlying": "Nifty India Infrastructure & Logistics"
+},
+"DEFENCE": {
+"name": "BSE India Defence",
+"secName": "MIRAEAMC - DEFENCE",
+"listed": "19-Feb-26",
+"isin": "INF769K01QC2",
+"assetType": "EQUITY",
+"underlying": "BSE India Defence"
+},
+"ABSLMSCIN": {
+"name": "MSCI India Index",
+"secName": "BIRLASLAMC - ABSLMSCIN",
+"listed": "20-Feb-26",
+"isin": "INF209KC1662",
+"assetType": "EQUITY",
+"underlying": "MSCI India"
+},
+"AONESILVER": {
+"name": "Domestic price of Silver",
+"secName": "AONEAMC - AONESILVER",
+"listed": "02-Mar-26",
+"isin": "INF1J2R01171",
+"assetType": "COMMODITY",
+"underlying": "SILVER"
+},
+"ABSL10BANK": {
+"name": "BSE Top 10 Banks Index",
+"secName": "BIRLASLAMC - ABSL10BANK",
+"listed": "04-Mar-26",
+"isin": "INF209KC1670",
+"assetType": "EQUITY",
+"underlying": "BSE Top 10 Banks"
+},
+"GROWWHOSPI": {
+"name": "BSE Hospitals Index",
+"secName": "GROWWAMC - GROWWHOSPI",
+"listed": "05-Mar-26",
+"isin": "INF666M01OD9",
+"assetType": "EQUITY",
+"underlying": "BSE Hospitals"
+},
+"SBIMIDMOM": {
+"name": "Nifty Midcap 150 Momentum 50 Index",
+"secName": "SBIAMC - SBIMIDMOM",
+"listed": "06-Mar-26",
+"isin": "INF200KB1AJ0",
+"assetType": "EQUITY",
+"underlying": "Nifty Midcap 150 Momentum 50"
+},
+"BANK10ADD": {
+"name": "BSE Top 10 Banks Index (TRI)",
+"secName": "DSPAMC - BANK10ADD",
+"listed": "12-Mar-26",
+"isin": "INF740KA1YH2",
+"assetType": "EQUITY",
+"underlying": "BSE Top 10 Banks"
+},
+"HSBCGOLD": {
+"name": "Commodity",
+"secName": "HSBCAMC - HSBCGOLD",
+"listed": "27-Mar-26",
+"isin": "INF336L01RX2",
+"assetType": "COMMODITY",
+"underlying": "GOLD"
+},
+"GROWWPSUBK": {
+"name": "Nifty PSU Bank Index - TRI",
+"secName": "GROWWAMC - GROWWPSUBK",
+"listed": "27-Mar-26",
+"isin": "INF666M01OG2",
+"assetType": "EQUITY",
+"underlying": "Nifty PSU Bank"
+},
+"VALUE": {
+"name": "Nifty 500 Value 50",
+"secName": "MIRAEAMC - VALUE",
+"listed": "27-Mar-26",
+"isin": "INF769K01QV2",
+"assetType": "EQUITY",
+"underlying": "Nifty 500 Value 50"
+},
+"SBIMID150": {
+"name": "Nifty Midcap 150 Index",
+"secName": "SBIAMC-SBIMID150",
+"listed": "06-Apr-26",
+"isin": "INF200KB1AK8",
+"assetType": "EQUITY",
+"underlying": "Nifty Midcap 150"
+},
+"MOBANK10": {
+"name": "BSE Top 10 Banks Total Return Index",
+"secName": "MOTILALAMC - MOBANK10",
+"listed": "10-Apr-26",
+"isin": "INF247L01GV8",
+"assetType": "EQUITY",
+"underlying": "BSE Top 10 Banks"
+},
+"FMCGADD": {
+"name": "Nifty FMCG Index (TRI)",
+"secName": "DSPAMC - FMCGADD",
+"listed": "22-May-26",
+"isin": "INF740KA1ZA4",
+"assetType": "EQUITY",
+"underlying": "Nifty FMCG"
+},
+"ENEXT50": {
+"name": "Nifty Next 50 Total Return Index",
+"secName": "EDELAMC - ENEXT50",
+"listed": "25-May-26",
+"isin": "INF754K01XF3",
+"assetType": "EQUITY",
+"underlying": "Nifty Next 50"
+},
+"SBISMLETF": {
+"name": "Nifty Smallcap 250 Index",
+"secName": "SBIAMC - SBISMLETF",
+"listed": "25-May-26",
+"isin": "INF200KB1AY9",
+"assetType": "EQUITY",
+"underlying": "Nifty Smallcap 250"
+},
+"SBIVALETF": {
+"name": "Nifty200 Value 30 Index",
+"secName": "SBIAMC - SBIVALETF",
+"listed": "25-May-26",
+"isin": "INF200KB1AX1",
+"assetType": "EQUITY",
+"underlying": "Nifty 200 Value 30"
+},
+"PVTBKGROWW": {
+"name": "Nifty Private Bank Index - TRI",
+"secName": "GROWWAMC - PVTBKGROWW",
+"listed": "26-May-26",
+"isin": "INF666M01OT5",
+"assetType": "EQUITY",
+"underlying": "Nifty Private Bank"
+},
+"MSCI360": {
+"name": "MSCI India Index",
+"secName": "360ONEAMC - MSCI360",
+"listed": "29-May-26",
+"isin": "INF579M01BP5",
+"assetType": "EQUITY",
+"underlying": "MSCI India"
+},
+"SMALLGROWW": {
+"name": "Nifty Smallcap 250 Momentum Quality 100 Index TRI",
+"secName": "GROWWAMC - SMALLGROWW",
+"listed": "18-Jun-26",
+"isin": "INF666M01PG9",
+"assetType": "EQUITY",
+"underlying": "Nifty Smallcap 250 Momentum Quality 100"
+},
+"SMALLIETF": {
+"name": "Nifty Smallcap 250 Index",
+"secName": "ICICIPRAMC - SMALLIETF",
+"listed": "24-Jun-26",
+"isin": "INF109K1A476",
+"assetType": "EQUITY",
+"underlying": "Nifty Smallcap 250"
+},
+"LIQUIDBETA": {
+"name": "Nifty 1D Rate Index",
+"secName": "UTIAMC - LIQUIDBETA",
+"listed": "21-Jul-26",
+"isin": "INF789F1AG68",
+"assetType": "DEBT",
+"underlying": "Overnight ETFs and Liquid ETF"
+},
+"BANK10BETF": {
+"name": "Bajaj Finserv BSE Top 10 Banks ETF",
+"secName": "BFAM - BANK10BETF",
+"listed": "21-Jul-26",
+"isin": "INF0QA701CI0",
+"assetType": "EQUITY",
+"underlying": "BSE Top 10 Banks"
+},
+"MOMMIDCAP": {
+"name": "BSE Midcap 150 Momentum 30 TRI",
+"secName": "MIRAEAMC - MOMMIDCAP",
+"listed": "22-Jul-26",
+"isin": "INF769K01RC0",
+"assetType": "EQUITY",
+"underlying": "BSE Midcap 150 Momentum 30"
+},
+"PVTBANK": {
+"name": "Nifty Private Bank",
+"secName": "KOTAKMAMC - PVTBANK",
+"listed": "22-Jul-26",
+"isin": "INF174KA1A94",
+"assetType": "EQUITY",
+"underlying": "Nifty Private Bank"
+},
+"EMETAL": {
+"name": "Nifty Metal Total Return Index",
+"secName": "EDELAMC - EMETAL",
+"listed": "28-Jul-26",
+"isin": "INF754K01XG1",
+"assetType": "EQUITY",
+"underlying": "Nifty Metal"
+},
+"CEMNTGROWW": {
+"name": "Nifty Cements Index TRI",
+"secName": "GROWWAMC - CEMNTGROWW",
+"listed": "28-Jul-26",
+"isin": "INF666M01PH7",
+"assetType": "EQUITY",
+"underlying": "Nifty Cements"
+},
+"HDFCNIMEG": {
+"name": "Nifty Metal Index TRI",
+"secName": "HDFCAMC - HDFCNIMEG",
+"listed": "31-Jul-26",
+"isin": "INF179KC1KT4",
+"assetType": "EQUITY",
+"underlying": "Nifty Metal"
+},
+"HYBRIDETF": {
+"name": "Nifty200 Momentum 30 Plus 8-13 yr G-Sec 50:50 Total Return Index",
+"secName": "MIRAEAMC - HYBRIDETF",
+"listed": "31-Jul-26",
+"isin": "INF769K01RJ5",
+"assetType": "Hybrid",
+"underlying": "Equity/Debt"
+},
+"INSUREIETF": {
+"name": "BSE Insurance Index",
+"secName": "ICICIPRAMC - INSUREIETF",
+"listed": "05-Aug-26",
+"isin": "INF109K1A567",
+"assetType": "EQUITY",
+"underlying": "BSE Insurance"
+},
+"ELMDIV": {
+"name": "Index (BSE LargeMid (60:40) Stable Dividend 50)",
+"secName": "EDELAMC - ELMDIV",
+"listed": "05-Aug-26",
+"isin": "INF754K01XI7",
+"assetType": "EQUITY",
+"underlying": "BSE LargeMid (60:40) Stable Dividend 50"
+},
+"EBANK10": {
+"name": "BSE Top 10 Bank Total Return Index",
+"secName": "EDELAMC - EBANK10",
+"listed": "05-Aug-26",
+"isin": "INF754K01XH9",
+"assetType": "EQUITY",
+"underlying": "BSE Top 10 Banks"
+},
+"MOOILGAS": {
+"name": "Nifty Oil & Gas ETF Total Return Index",
+"secName": "MOTILALAMC - MOOILGAS",
+"listed": "06-Aug-26",
+"isin": "INF247L01HH5",
+"assetType": "EQUITY",
+"underlying": "Nifty Oil & Gas"
+},
+"MOMETAL": {
+"name": "Nifty Metal Index",
+"secName": "MOTILALAMC - MOMETAL",
+"listed": "06-Aug-26",
+"isin": "INF247L01HG7",
+"assetType": "EQUITY",
+"underlying": "Nifty Metal"
+},
+"MIDBANKADD": {
+"name": "BSE MidSmall Private Banks Index",
+"secName": "DSPAMC - MIDBANKADD",
+"listed": "07-Aug-26",
+"isin": "INF740KA1ZH9",
+"assetType": "EQUITY",
+"underlying": "BSE MidSmall Private Banks"
+},
+"GSEC10ADD": {
+"name": "Nifty 10 yr Benchmark G-Sec",
+"secName": "DSPAMC - GSEC10ADD",
+"listed": "20-Aug-26",
+"isin": "INF740KA1ZI7",
+"assetType": "DEBT",
+"underlying": "GSECS/GILT"
+},
+"LARGEMID50": {
+"name": "BSE LargeMid (60:40) Stable Dividend 50 TRI (Total Return Index)",
+"secName": "MIRAEAMC - LARGEMID50",
+"listed": "20-Aug-26",
+"isin": "INF769K01RK3",
+"assetType": "EQUITY",
+"underlying": "BSE LargeMid (60:40) Stable Dividend 50"
+},
+"NIFTYJBLK": {
+"name": "INDEX",
+"secName": "JIOBLACKROCKAMC-NIFTYJBLK",
+"listed": "20-Aug-26",
+"isin": "INF22M001184",
+"assetType": "EQUITY",
+"underlying": "Nifty 50"
+},
+"IVZBANKNF": {
+"name": "Nifty Bank TRI",
+"secName": "RELIGARAMC - IVZBANKNF",
+"listed": "21-Aug-26",
+"isin": "INF205KA1CB9",
+"assetType": "EQUITY",
+"underlying": "Nifty Bank"
+},
+"IVZSENSEX": {
+"name": "BSE Sensex TRI",
+"secName": "RELIGARAMC - IVZSENSEX",
+"listed": "21-Aug-26",
+"isin": "INF205KA1CA1",
+"assetType": "EQUITY",
+"underlying": "BSE Sensex"
+},
+"SILVER001": {
+"name": "Commodity - Silver",
+"secName": "Quant_AMC - SILVER001",
+"listed": "25-Aug-26",
+"isin": "INF966L01EI5",
+"assetType": "COMMODITY",
+"underlying": "SILVER"
+},
+"NIF500BETA": {
+"name": "Nifty 500",
+"secName": "UTIAMC - NIF500BETA",
+"listed": "28-Aug-26",
+"isin": "INF789F1AG76",
+"assetType": "EQUITY",
+"underlying": "Nifty 500"
+},
+"ENERGYAXIS": {
+"name": "Nifty Energy",
+"secName": "AXISAMC - ENERGYAXIS",
+"listed": "02-Sep-26",
+"isin": "INF846KA1598",
+"assetType": "EQUITY",
+"underlying": "Nifty Energy"
+},
+"SECLEDBETA": {
+"name": "BSE India Sector Leaders",
+"secName": "UTIAMC - SECLEDBETA",
+"listed": "18-Sep-26",
+"isin": "INF789F1AH42",
+"assetType": "EQUITY",
+"underlying": "BSE India Sector Leaders"
+},
+"INSURADD": {
+"name": "BSE Insurance Index",
+"secName": "DSPAMC - INSURADD",
+"listed": "07-Oct-26",
+"isin": "INF740KA1ZR8",
+"assetType": "EQUITY",
+"underlying": "BSE Insurance Index"
+},
+"NXT100CASE": {
+"name": "Nifty Next 100",
+"secName": "ZERODHAAMC - NXT100CASE",
+"listed": "14-Oct-26",
+"isin": "INF0R8F01257",
+"assetType": "EQUITY",
+"underlying": "Nifty Next 100"
+},
+"FARBEES": {
+"name": "CRISIL-IBX FAR Gilt",
+"secName": "NIPPONAMC - FARBEES",
+"listed": "16-Oct-26",
+"isin": "INF204KC1HS1",
+"assetType": "DEBT",
+"underlying": "GSECS/GILT"
+},
+"HFTSEINDIA": {
+"name": "FTSE India Equity",
+"secName": "HDFCAMC - HFTSEINDIA",
+"listed": "16-Oct-26",
+"isin": "INF179KC1LA2",
+"assetType": "EQUITY",
+"underlying": "FTSE India Equity"
+},
+"BIRLATOTAL": {
+"name": "BSE Total Market",
+"secName": "BIRLASLAMC - BIRLATOTAL",
+"listed": "27-Oct-26",
+"isin": "INF209KC1746",
+"assetType": "EQUITY",
+"underlying": "BSE Total Market"
+},
+"PHARMAIETF": {
+"name": "Nifty Pharma",
+"secName": "ICICIPRAMC - PHARMAIETF",
+"listed": "28-Oct-26",
+"isin": "INF109K1A716",
+"assetType": "EQUITY",
+"underlying": "Nifty Pharma"
+},
+"SBIDEFETF": {
+"name": "BSE India Defence",
+"secName": "SBIAMC - SBIDEFETF",
+"listed": "29-Oct-26",
+"isin": "INF200KB1CJ6",
+"assetType": "EQUITY",
+"underlying": "BSE India Defence"
+},
+"BANKCASE": {
+"name": "BSE Top 10 Banks",
+"secName": "ZERODHAAMC - BANKCASE",
+"listed": "04-Nov-26",
+"isin": "INF0R8F01265",
+"assetType": "EQUITY",
+"underlying": "BSE Top 10 Banks"
+},
+"POWERIETF": {
+"name": "BSE Power Index",
+"secName": "ICICIPRAMC - POWERIETF",
+"listed": "11-Nov-26",
+"isin": "INF109K1A724",
+"assetType": "EQUITY",
+"underlying": "BSE Power Index"
+},
+"IVZSILVER": {
+"name": "SILVER",
+"secName": "RELIGARAMC - IVZSILVER",
+"listed": "19-Nov-26",
+"isin": "INF205KA1CP9",
+"assetType": "COMMODITY",
+"underlying": "SILVER"
+},
+"EENERGY": {
+"name": "Nifty Energy",
+"secName": "EDELAMC - EENERGY",
+"listed": "25-Nov-26",
+"isin": "INF754K01XZ1",
+"assetType": "EQUITY",
+"underlying": "Nifty Energy"
+},
+"MOPSUBANK": {
+"name": "NIFTY PSU BANK",
+"secName": "MOTILALAMC - MOPSUBANK",
+"listed": "26-Nov-26",
+"isin": "INF247L01IA8",
+"assetType": "EQUITY",
+"underlying": "NIFTY PSU BANK"
+},
+"MOGROWTH": {
+"name": "Nifty500 Growth 50",
+"secName": "MOTILALAMC - MOGROWTH",
+"listed": "26-Nov-26",
+"isin": "INF247L01HZ7",
+"assetType": "EQUITY",
+"underlying": "Nifty500 Growth 50"
+},
+"MOPVTBANK": {
+"name": "NIFTY PRIVATE BANK",
+"secName": "MOTILALAMC - MOPVTBANK",
+"listed": "26-Nov-26",
+"isin": "INF247L01IB6",
+"assetType": "EQUITY",
+"underlying": "NIFTY PRIVATE BANK"
+},
+"MOREIT": {
+"name": "Nifty REITs & Realty",
+"secName": "MOTILALAMC - MOREIT",
+"listed": "26-Nov-26",
+"isin": "INF247L01IC4",
+"assetType": "EQUITY",
+"underlying": "Nifty REITs & Realty"
+},
+"MO10YGSEC": {
+"name": "Nifty 10 yr Benchmark G-Sec",
+"secName": "MOTILALAMC - MO10YGSEC",
+"listed": "26-Nov-26",
+"isin": "INF247L01HY0",
+"assetType": "DEBT",
+"underlying": "GSECS/GILT"
+},
+"IVZBSEBK10": {
+"name": "BSE TOP 10 BANKS",
+"secName": "INVESCOAMC - IVZBSEBK10",
+"listed": "08-Dec-26",
+"isin": "INF205KA1CW5",
+"assetType": "EQUITY",
+"underlying": "BSE TOP 10 BANKS"
+}
+}
