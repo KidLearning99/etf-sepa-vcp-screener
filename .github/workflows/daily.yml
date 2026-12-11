@@ -54,6 +54,7 @@ jobs:
           git clean -fdq
           # overwrite with this run's pages; a market that failed keeps yesterday's page (the hub says so)
           find . -mindepth 1 -maxdepth 1 ! -name '.git' ! -name '*.html' ! -name '*.json' -exec rm -rf {} +
+          rm -f ./*-detail.json   # old single-file detail format
           cp -r /tmp/site/. .
           touch .nojekyll
           git add -A

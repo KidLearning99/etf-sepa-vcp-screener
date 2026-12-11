@@ -94,10 +94,10 @@ details.minor>summary{cursor:pointer;padding:10px 12px;font-weight:800;font-size
 .efb.on{border-color:#3b82f6!important;color:#fff!important;background:#3b82f622!important}
 .cmpb{display:inline-block;margin-left:6px;width:16px;height:16px;line-height:14px;text-align:center;border:1px solid #2a3a55;border-radius:4px;font-size:11px;color:#7d93b2;cursor:pointer;vertical-align:middle}
 .cmpb.on{background:#3b82f6;border-color:#3b82f6;color:#fff}
-#cmpbar{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:50;display:none;gap:8px;align-items:center;background:#0d1a2e;border:1px solid #3b82f6;border-radius:24px;padding:7px 10px 7px 14px;box-shadow:0 8px 30px #0008;max-width:95vw;flex-wrap:wrap}
+#cmpbar{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:999;display:none;gap:8px;align-items:center;background:#0d1a2e;border:1px solid #3b82f6;border-radius:24px;padding:7px 10px 7px 14px;box-shadow:0 8px 30px #0008;max-width:95vw;flex-wrap:wrap}
 #cmpbar .cmt{font-family:'JetBrains Mono',monospace;font-size:11px;background:#3b82f622;border-radius:10px;padding:2px 7px;margin-right:4px}#cmpbar .cmt i{cursor:pointer;color:#ff6b6b;font-style:normal}
 #cmpbar button{background:#3b82f6;color:#fff;border:0;border-radius:14px;padding:5px 12px;font-weight:800;cursor:pointer}
-#cmpmodal{position:fixed;inset:0;z-index:60;background:#000b;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:30px 8px}
+#cmpmodal{position:fixed;inset:0;z-index:1000;background:#000b;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:30px 8px}
 #cmpmodal .cmin{background:#0b1322;border:1px solid var(--border);border-radius:12px;max-width:1000px;width:100%;padding:14px}
 .cmpt{width:100%;border-collapse:collapse;font-size:11px}.cmpt th,.cmpt td{border-bottom:1px solid #ffffff10;padding:6px;text-align:left;vertical-align:top}
 .cmpt th{font-family:'JetBrains Mono',monospace;color:#e8f0fe}.cmpt th div{font-family:Inter;font-weight:400;font-size:9.5px;color:var(--muted)}.cmpt td:first-child{color:var(--muted);white-space:nowrap}
@@ -158,11 +158,11 @@ def grade_sections(data, cfg, label):
     out = sec("topg", f"&#x1F3C6; Top graded {label} ETFs", "Best absolute grades, one per segment first. Leveraged/inverse funds excluded.", top,
               lambda r: f'{r["ownGrade"]["score"]}/100 &middot; {r["ownGrade"]["typeLabel"]} &middot; {fee(r)} &middot; {r.get("mktcapFmt") or ""}')
     out += sec("income", "&#x1F4B0; Best income ETFs", "Highest income grade (yield level, no cuts, stability, growth, payout actually earned) among funds graded B- or better.", inc,
-               lambda r: f'Income {r["incomeGrade"]["grade"]} &middot; {r["dist"].get("ttmYield", 0):.1f}% yield &middot; pays {r["dist"].get("freqLabel", "")} &middot; {r["dist"].get("cuts", "?")} cuts')
+               lambda r: f'Income {r["incomeGrade"]["grade"]} &middot; {(r["dist"].get("ttmYield") or 0):.1f}% yield &middot; pays {(r["dist"].get("freqLabel") or "")} &middot; {(r["dist"].get("cuts") if r["dist"].get("cuts") is not None else "?")} cuts')
     out += sec("buynow", "&#x23F1; Good time to buy?", "Funds graded B+ or better that are in a buy zone (pullback inside an uptrend) or a healthy uptrend right now.", buy,
-               lambda r: f'{r["timing"]["signal"]} &middot; {r["ownGrade"]["score"]}/100 &middot; {r["pctFromHigh"]:.1f}% below high')
+               lambda r: f'{r["timing"]["signal"]} &middot; {r["ownGrade"]["score"]}/100 &middot; {(r.get("pctFromHigh") or 0):.1f}% below high')
     out += sec("metals", "&#x1F947; Gold, silver &amp; commodities", "Metal, energy, farm and broad commodity funds (plus gold miners), by grade.", cmd,
-               lambda r: f'{r["etf"]["segment"]} &middot; {fee(r)} &middot; 1Y {(r.get("metrics") or {}).get("ret1y", 0):+.1f}% &middot; {r["timing"]["signal"]}')
+               lambda r: f'{r["etf"]["segment"]} &middot; {fee(r)} &middot; 1Y {((r.get("metrics") or {}).get("ret1y") or 0):+.1f}% &middot; {r["timing"]["signal"]}')
     out += sec("rotation", "&#x1F504; Rotation leaders (for traders)", "Strongest relative strength, dual momentum and segment strength right now - about the next few weeks or months, not about quality.", rot,
                lambda r: f'Rotation {r["rotation"]["grade"]} ({r["rotation"]["score"]}) &middot; RS {r.get("rsRating", "-")} &middot; {r["etf"]["segment"]}')
     return out
@@ -260,7 +260,7 @@ def build(data, market="US", cfg=None, meta=None):
         r["decision"] = {"action": (hv.get("decision") or {}).get("action")} if hv.get("decision") else None
         detail[r["ticker"]] = hv
     dline = "const D=" + json.dumps(rows, separators=(",", ":")) + ";"
-    side = page.replace(".html", "-detail.json") if page else f"{market.lower()}-detail.json"
+    side = "detail-" + market.lower()
 
     # ── Head / hero / nav / footer ────────────────────────────────────────────
     head = re.sub(r"<title>.*?</title>", f"<title>SEPA+VCP {label} ETF Screener — {now:%d %b %Y}</title>", head, count=1)
@@ -414,14 +414,20 @@ def build(data, market="US", cfg=None, meta=None):
             "'<tr class=\"drow\" id=\"d'+i+'\" style=\"display:none\"><td colspan=\"17\"></td></tr>'", label="lazy detail row")
     js = _r(js, "  document.getElementById('cnt').textContent=d.length+' shown';",
             "  if(q){d.sort(function(a,b){return (b.ticker.toLowerCase()===q)-(a.ticker.toLowerCase()===q);});}\n  window._RW=d;\n  document.getElementById('cnt').textContent=d.length+' shown';")
-    js = _sub_between(js, "function tog(i){", "\nrender();", """var DREADY=false,DFAIL=false;
+    js = _sub_between(js, "function tog(i){", "\nrender();", """var DREADY=true,DDIR='""" + side + """/';
+function loadDet(r,cb){
+  if(r._full||r._fail){cb();return;}
+  fetch(DDIR+encodeURIComponent(r.ticker)+'.json',{cache:'no-cache'}).then(function(x){if(!x.ok)throw new Error(x.status);return x.json();}).then(function(h){
+    var e=h._etf;delete h._etf;for(var k in h)r[k]=h[k];if(e&&r.etf)for(var k2 in e)r.etf[k2]=e[k2];r._full=1;cb();
+  }).catch(function(){r._fail=1;cb();});
+}
 function fillDet(i){
   var el=document.getElementById('d'+i),td=el.firstChild,r=(window._RW||[])[i];
   if(!r)return;
-  if(!DREADY){td.innerHTML='<div class="empty">'+(DFAIL?'The full analysis file could not be loaded. Refresh the page to try again.':'Loading the full analysis&hellip;')+'</div>';el.dataset.wait='1';return;}
+  if(!r._full&&!r._fail){td.innerHTML='<div class="empty">Loading the full report&hellip;</div>';loadDet(r,function(){fillDet(i);});return;}
+  if(r._fail&&!r._full){td.innerHTML='<div class="empty">The full report could not be loaded. Check your connection and tap again.</div>';r._fail=0;return;}
   try{td.innerHTML=detETF(r);}catch(e){td.innerHTML='<div class="empty">Could not draw this fund: '+e.message+'</div>';}
-  el.dataset.filled='1';el.dataset.wait='';
-  requestAnimationFrame(function(){var dp=el.querySelector('.dpanel');if(dp){balancePanel(dp);fillGaps(dp,dp.querySelector('.xpool'));}});
+  el.dataset.filled='1';
 }
 function tog(i){
   var el=document.getElementById('d'+i);
@@ -431,10 +437,6 @@ function tog(i){
   if(mr)mr.classList.toggle('expanded',!showing);
   if(!showing&&!el.dataset.filled)fillDet(i);
 }
-fetch('""" + side + """',{cache:'no-cache'}).then(function(x){if(!x.ok)throw new Error(x.status);return x.json();}).then(function(X){
-  D.forEach(function(r){var h=X[r.ticker];if(!h)return;var e=h._etf;delete h._etf;for(var k in h)r[k]=h[k];if(e&&r.etf)for(var k2 in e)r.etf[k2]=e[k2];});
-  DREADY=true;document.querySelectorAll('tr.drow').forEach(function(el){if(el.dataset.wait==='1'){var i=+el.id.slice(1);fillDet(i);}});
-}).catch(function(){DFAIL=true;document.querySelectorAll('tr.drow').forEach(function(el){if(el.dataset.wait==='1')fillDet(+el.id.slice(1));});});
 """, "tog")
     js = js.replace("No stocks match these filters", "No ETFs match these filters")
     js = _r(js, "    if(sec&&r.sector!==sec)return false;",
@@ -499,4 +501,4 @@ document.getElementById('srch').value=t;render();setTimeout(function(){var el=do
     js = _r(js, "\nrender();\n(function(){try{var m=", "\n" + report_js + "\nrender();\n(function(){try{var m=", label="report js")
     js = js.replace("var hit=D.filter(function(r){return r.ticker===t;})[0];if(hit&&hit.etf&&hit.etf.leveraged)lv.checked=true;",
                     "var hit=D.filter(function(r){return r.ticker===t;})[0];if(hit&&hit.G&&hit.G.t==='leveraged')lv.checked=true;")
-    return head + dline + js, side, json.dumps(detail, separators=(",", ":"))
+    return head + dline + js, side, detail

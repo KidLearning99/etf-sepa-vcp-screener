@@ -186,8 +186,8 @@ def build(results, markets, failed=None):
         buy = sorted([r for r in p if r["ownGrade"]["score"] >= 75 and r["timing"].get("code") == "buy"], key=lambda r: -r["ownGrade"]["score"])[:8]
         hd = f'<div class="mh">{flags[m]} {labels[m]}</div>'
         tg.append(f'<div class="tcol">{hd}' + glist(m, top, lambda r: f'{_h.escape(r["etf"]["segment"])} &middot; {r["ownGrade"]["score"]}/100') + '</div>')
-        ti.append(f'<div class="tcol">{hd}' + glist(m, inc, lambda r: f'Income {r["incomeGrade"]["grade"]} &middot; {r["dist"].get("ttmYield", 0):.1f}% &middot; {r["dist"].get("freqLabel", "")}') + '</div>')
-        tb.append(f'<div class="tcol">{hd}' + glist(m, buy, lambda r: f'{_h.escape(r["etf"]["segment"])} &middot; {r["pctFromHigh"]:.1f}% below high') + '</div>')
+        ti.append(f'<div class="tcol">{hd}' + glist(m, inc, lambda r: f'Income {r["incomeGrade"]["grade"]} &middot; {(r["dist"].get("ttmYield") or 0):.1f}% &middot; {(r["dist"].get("freqLabel") or "")}') + '</div>')
+        tb.append(f'<div class="tcol">{hd}' + glist(m, buy, lambda r: f'{_h.escape(r["etf"]["segment"])} &middot; {(r.get("pctFromHigh") or 0):.1f}% below high') + '</div>')
     # grade distribution per market and type
     from collections import Counter
     dist_rows = []
@@ -208,7 +208,7 @@ def build(results, markets, failed=None):
                 continue
             rs = sorted([r for r in results[m][0] if r["etf"]["segment"] == sname and r.get("ownGrade") and r["ownGrade"]["type"] != "leveraged"],
                         key=lambda r: -(r["ownGrade"]["score"] or 0))[:3]
-            cells.append("<td>" + ("".join(f'<a href="{pages[m]}#t={r["ticker"]}"><b>{r["ticker"]}</b> {r["ownGrade"]["grade"]} <i>{(r["etf"].get("expense") or 0):.2f}% &middot; 1Y {(r.get("metrics") or {}).get("ret1y", 0):+.0f}%</i></a>' for r in rs) or '<span style="color:#3d5a78">-</span>') + "</td>")
+            cells.append("<td>" + ("".join(f'<a href="{pages[m]}#t={r["ticker"]}"><b>{r["ticker"]}</b> {r["ownGrade"]["grade"]} <i>{(r["etf"].get("expense") or 0):.2f}% &middot; 1Y {((r.get("metrics") or {}).get("ret1y") or 0):+.0f}%</i></a>' for r in rs) or '<span style="color:#3d5a78">-</span>') + "</td>")
         ctab += f'<tr><td class="seg">{sname}</td>{"".join(cells)}</tr>'
     ctab += '</table>'
     # rule tables straight from the grading code

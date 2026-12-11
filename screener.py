@@ -1420,13 +1420,25 @@ if __name__ == "__main__":
             html, side, detail = build_dashboard.build(out, market=m, cfg=MARKETS[m], meta=meta)
             with open(os.path.join("site", MARKETS[m]["page"]), "w", encoding="utf-8") as f:
                 f.write(html)
-            with open(os.path.join("site", side), "w", encoding="utf-8") as f:
-                f.write(detail)
-            print(f"{MARKETS[m]['page']}: {len(html):,} chars, {side}: {len(detail):,} chars")
+            os.makedirs(os.path.join("site", side), exist_ok=True)
+            tot = 0
+            for tk, hv in detail.items():
+                fn = re.sub(r"[^A-Za-z0-9&\-_]", "_", tk) + ".json"
+                txt = json.dumps(hv, separators=(",", ":"))
+                tot += len(txt)
+                with open(os.path.join("site", side, fn), "w", encoding="utf-8") as f:
+                    f.write(txt)
+            print(f"{MARKETS[m]['page']}: {len(html):,} chars, {len(detail)} fund reports in {side}/ ({tot:,} chars)")
         except Exception:
             traceback.print_exc()
             failed.append(m)
-    html = build_hub.build(results, MARKETS, failed=failed)
+    try:
+        html = build_hub.build(results, MARKETS, failed=failed)
+    except Exception:
+        traceback.print_exc()        # never let the hub block the market pages from publishing
+        html = ("<!DOCTYPE html><html><body style='background:#060b14;color:#e8f0fe;font-family:sans-serif;padding:30px'>"
+                "<h2>ETF Grades</h2><p>The overview page could not be built this run. Market pages:</p><ul>" +
+                "".join(f'<li><a style="color:#3b82f6" href="{MARKETS[m]["page"]}">{MARKETS[m]["label"]}</a></li>' for m in results) + "</ul></body></html>")
     with open(os.path.join("site", "index.html"), "w", encoding="utf-8") as f:
         f.write(html)
     print(f"index.html: {len(html):,} chars. Failed markets: {failed or 'none'}")

@@ -264,8 +264,9 @@ function drawCmpBar(){var b=document.getElementById('cmpbar');if(!b)return;b.sty
   b.querySelector('.cmsg').innerHTML=CMP.map(function(t){return '<span class="cmt">'+t+' <i onclick="toggleCmp(\''+t+'\')">&times;</i></span>';}).join('');}
 function openCmp(){
   if(CMP.length<2){alertBar('Pick at least 2 ETFs (tap + next to a ticker)');return;}
-  if(!DREADY){alertBar('Still loading fund details - try again in a second');return;}
   var rs=CMP.map(function(t){return D.filter(function(r){return r.ticker===t;})[0];}).filter(Boolean);
+  var need=rs.filter(function(r){return !r._full;});
+  if(need.length){alertBar('Loading '+need.length+' fund report'+(need.length>1?'s':'')+'...');var left=need.length;need.forEach(function(r){loadDet(r,function(){if(--left===0)openCmp();});});return;}
   var rowsDef=[['Grade',function(r){return gbadge((r.ownGrade||{}).grade)+' '+((r.ownGrade||{}).score||'');}],['Type',function(r){return _esc((r.ownGrade||{}).typeLabel||'');}],['Segment',function(r){return _esc(r.etf.segment);}],
     [feeLbl(),function(r){return _num(r.etf.expense)?r.etf.expense.toFixed(2)+'%':'-';}],['Size',function(r){return _money(r.etf.aum);}],['Yield (12m)',function(r){return _num((r.dist||{}).ttmYield)?r.dist.ttmYield.toFixed(2)+'%':'-';}],
     ['Income grade',function(r){return gbadge((r.incomeGrade||{}).grade);}],['Pays',function(r){return (r.dist||{}).freqLabel||'-';}],['Dividend cuts',function(r){return _num((r.dist||{}).cuts)?r.dist.cuts+' in '+r.dist.fullYears+' yrs':'-';}],
