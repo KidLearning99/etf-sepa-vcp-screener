@@ -1,4 +1,4 @@
-# SEPA+VCP ETF Screener: US, ASX, India
+# ETF Grades & Screener: US, ASX, India
 
 The same Minervini SEPA + VCP method as the stock screeners ([US](https://github.com/KidLearning99/us-sepa-vcp-screener), [ASX](https://github.com/KidLearning99/asx-sepa-vcp-screener), [India](https://github.com/KidLearning99/india-sepa-vcp-screener)), adapted to how ETFs are judged and applied to every listed ETF in all three markets.
 
@@ -11,14 +11,19 @@ The same Minervini SEPA + VCP method as the stock screeners ([US](https://github
 | `au.html` | Every ASX exchange-traded product |
 | `in.html` | Every NSE ETF |
 
-## What changed from the stock screeners
+## Main strategy: absolute ETF grades
 
-- **Trend template scaled to volatility.** The 25% "near the high / above the low" rules are set to 0.75x and 1x each fund's annual volatility (capped at 25%), so bond and broad-index ETFs are not failed for being calm.
-- **ETF Quality replaces Fundamentals:** fee against same-segment peers, fund size, liquidity and spread, premium/discount to NAV, index tracking (India), track record, structure. A leveraged/inverse structure, a tiny fund, a spread over 1% or a NAV gap over 2% blocks a BUY.
-- **Ratings & Rotation replaces Catalyst:** RS rank (1-99) against every ETF in the market, plus ratings.
-- **Ratings:** Morningstar stars and Zacks ETF Rank for US ETFs (weekly job), and the screener's own peer-relative star rating for every ETF, using Morningstar's bell curve on return/volatility within the same segment and exchange.
-- **First target +10%** instead of +20% (ETFs move about half as much as growth stocks). Backtest uses the same rule.
-- Every indicator in a fund's profile has a "How this works" note in plain English.
+Every ETF is graded **A+ to F (score /100)** against fixed rules for its type (broad equity, strategy, sector, bonds, cash, gold & commodities, options income, multi-asset, crypto, currency, leveraged). The same scale applies in every market. Rules live in `grading.py` and are published on the hub page.
+
+| Grade | What it answers | Built from |
+|---|---|---|
+| **Own** | Is this a good ETF to own for years? | cost, size & survival, tradability, tracking, portfolio quality (diversification, valuation, credit, physical vs futures), long-term risk-adjusted results, downside risk, income sustainability |
+| **Income** | How good and reliable is the payout? | yield level, years with cuts, stability, payout growth, whether the price held up while it paid; one-off payouts, option/target-income funds and yield traps flagged |
+| **Buy timing** | Sensible time to buy for a long-term holder? | 200-day average and direction, 12-1 month momentum, pullback vs the fund's own volatility, RSI |
+| **Rotation** | Is money rotating in? (traders) | RS rank, dual momentum, trend stack, segment strength |
+| **Risk** | Could it close or collapse? | size, outflows, age, trading, ETN/synthetic/leveraged structure, concentration, worst fall |
+
+Each fund report covers what it does, holdings and financials (valuation, credit quality, rate sensitivity, commodity structure), income and full payment history, buy timing, rotation, failure risk and tax notes, with plain-English explanations. A compare tool shows funds side by side with top-10 overlap. Minervini SEPA + VCP is kept as a minor momentum view inside each report.
 
 ## Data sources
 
@@ -36,6 +41,6 @@ Prices: Yahoo Finance via `yfinance`. Ratings: `data/ratings.json`, refreshed by
 
 ## Files
 
-`screener.py` pipeline · `asx_report.py` ASX PDF parser · `india_amfi.py` AMFI data · `etf_meta.py` segment classifier · `decision.py` decision engine (ETF edition) · `dash_base.py` the shared stock dashboard · `build_dashboard.py` + `etf_panels.js` ETF layer · `build_hub.py` hub page · `ratings.py` weekly ratings.
+`screener.py` pipeline · `grading.py` grades · `asx_report.py` ASX PDF parser · `india_amfi.py` AMFI data · `etf_meta.py` segment classifier · `decision.py` decision engine (ETF edition) · `dash_base.py` the shared stock dashboard · `build_dashboard.py` + `etf_panels.js` + `etf_report.js` ETF pages · `build_hub.py` hub page · `ratings.py` weekly ratings.
 
 Educational and research use only. Not financial advice.

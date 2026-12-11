@@ -15,7 +15,8 @@ from zoneinfo import ZoneInfo
 import dash_base
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-HEAVY = ("tech", "decision", "ohlcv", "ichimoku", "patterns", "analysis", "candleSignals", "revQuarters")
+HEAVY = ("tech", "decision", "ohlcv", "ichimoku", "patterns", "analysis", "candleSignals", "revQuarters",
+         "ownGrade", "incomeGrade", "rotation", "risk", "timing", "dist", "quality")
 MELB = ZoneInfo("Australia/Melbourne")
 
 CSS = """
@@ -41,7 +42,7 @@ CSS = """
 .ffacts .fr{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid #ffffff08;font-size:10.5px}
 .ffacts .fr span{color:var(--muted);flex:none}
 .ffacts .fr b{color:#e8f0fe;text-align:right;font-weight:600;min-width:0;overflow-wrap:anywhere}
-@media(max-width:760px){.drow>td{padding:6px 0!important}.drow .dpanel{position:sticky;left:0;width:calc(100vw - 30px);max-width:calc(100vw - 30px);box-sizing:border-box;padding:8px!important;margin:0!important;grid-template-columns:1fr!important}.drow .dpanel>*{min-width:0;max-width:100%}.egrid{grid-template-columns:1fr}.ecard.ewide{grid-column:auto}}
+@media(max-width:760px){.drow>td{padding:6px 0!important}.drow .dpanel{position:sticky;left:0;width:calc(100vw - 52px);max-width:calc(100vw - 52px);box-sizing:border-box;padding:8px!important;margin:0!important;grid-template-columns:1fr!important}.drow .dpanel>*{min-width:0;max-width:100%}.egrid{grid-template-columns:1fr}.ecard.ewide{grid-column:auto}.drow .report,.drow details.minor{position:sticky;left:0;width:calc(100vw - 52px);max-width:calc(100vw - 52px);box-sizing:border-box}.drow details.minor .dpanel{position:static;width:auto;max-width:100%}.kvg{grid-template-columns:1fr 1fr}.rcard{flex-wrap:wrap}}
 .mnav{display:flex;gap:6px;flex-wrap:wrap}
 .mnav a{font-size:11px;padding:3px 9px;border-radius:12px;border:1px solid var(--border);color:var(--muted);text-decoration:none}
 .mnav a.on{color:#e8f0fe;border-color:#3b82f6;background:#3b82f61a}
@@ -54,6 +55,117 @@ CSS = """
 .rc-g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;font-size:9.5px;color:var(--muted)}
 .rc-g b{display:block;color:#e8f0fe;font-size:11px;font-family:'JetBrains Mono',monospace}
 """
+
+
+CSS2 = """
+.gb{display:inline-block;min-width:26px;text-align:center;font-family:'JetBrains Mono',monospace;font-weight:800;font-size:11px;border:1px solid;border-radius:5px;padding:1px 5px}
+.gb.gbig{font-size:26px;min-width:64px;padding:6px 10px;border-radius:10px;border-width:2px}
+.tchip{display:inline-block;font-size:9.5px;font-weight:800;border:1px solid;border-radius:10px;padding:1px 7px;white-space:nowrap}
+.pbar{display:inline-block;width:90px;height:6px;background:#1a2540;border-radius:3px;overflow:hidden;vertical-align:middle}.pbar i{display:block;height:100%}
+.report{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+.rcard{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#0d1a2e,#0a1322);border:1px solid var(--border);border-radius:12px;padding:12px}
+.rc-left{display:flex;flex-direction:column;align-items:center;gap:4px}.rc-sc{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:18px;color:#e8f0fe}.rc-sc span{font-size:10px;color:var(--muted)}
+.rc-right{min-width:0;flex:1}.rc-t{font-weight:800;font-size:14px;color:#e8f0fe}.rc-s{font-size:11px;color:var(--muted);margin:2px 0 8px}
+.rc-chips{display:flex;flex-wrap:wrap;gap:8px}.rc-chips div{display:flex;flex-direction:column;gap:2px;font-size:9px;color:var(--muted)}
+.prow{display:grid;grid-template-columns:150px 96px 48px 1fr;gap:8px;align-items:center;font-size:10.5px;padding:4px 2px;border-bottom:1px solid #ffffff08}
+.prow span{color:#c9d6e8;font-weight:700}.prow b{font-family:'JetBrains Mono',monospace;color:#e8f0fe}.prow em{font-style:normal;color:#9fb3cc}
+@media(max-width:760px){.prow{grid-template-columns:1fr 64px 52px}.prow em{grid-column:1 / -1}}
+details.rsec{background:var(--bg2);border:1px solid var(--border);border-radius:10px}
+details.rsec>summary{cursor:pointer;padding:10px 12px;font-weight:800;font-size:12.5px;color:#e8f0fe;list-style:none;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+details.rsec>summary::before{content:'\\25B8';color:#3b82f6}details.rsec[open]>summary::before{content:'\\25BE'}
+details.rsec>summary em{font-style:normal;font-weight:400;font-size:10.5px;color:var(--muted)}
+.rbody{padding:0 12px 12px}.rp{font-size:11.5px;line-height:1.65;color:#c9d6e8;margin:6px 0}
+.rh{font-size:10px;font-weight:800;letter-spacing:.6px;color:#7d93b2;text-transform:uppercase;margin:12px 0 5px}
+.kvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:6px 0}.kvg div{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:5px 8px}
+.kvg span{display:block;font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}.kvg b{font-size:12px;color:#e8f0fe;font-family:'JetBrains Mono',monospace}
+.rgrade{display:flex;gap:10px;align-items:center;margin:4px 0 6px}.rgrade b{color:#e8f0fe;font-size:12.5px}.rgrade span{color:var(--muted);font-size:10.5px}
+.rli{font-size:11px;line-height:1.55;color:#c9d6e8;padding:3px 0}
+.dbars{display:flex;gap:10px;align-items:flex-end;padding:6px 0;overflow-x:auto}.dbars div{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9px;color:var(--muted);min-width:46px}
+.dbars i{display:block;width:26px;background:#00d084;border-radius:3px 3px 0 0}.dbars b{color:#e8f0fe;font-family:'JetBrains Mono',monospace;font-size:9.5px}
+.plist{display:flex;flex-wrap:wrap;gap:6px;font-size:10px;color:var(--muted)}.plist span{background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:2px 6px}.plist b{color:#e8f0fe}
+details.ec-w.inl{display:inline;margin:0}details.ec-w.inl summary{display:inline}
+details.minor{background:#0a1220;border:1px dashed #2a3a55;border-radius:10px;margin-top:6px}
+details.minor>summary{cursor:pointer;padding:10px 12px;font-weight:800;font-size:12px;color:#9fb3cc;list-style:none}details.minor>summary span{font-weight:400;color:#5a7a9a}
+.gsec{margin-bottom:26px}.gcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:9px}
+.gcard{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:9px 11px;cursor:pointer}.gcard:hover{border-color:#3b82f6}
+.gcard .h{display:flex;justify-content:space-between;align-items:center}.gcard .t{font-family:'JetBrains Mono',monospace;font-weight:800;color:#e8f0fe}
+.gcard .n{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:2px 0 4px}
+.gcard .w{font-size:10px;color:#9fb3cc;line-height:1.45}
+.efb.on{border-color:#3b82f6!important;color:#fff!important;background:#3b82f622!important}
+.cmpb{display:inline-block;margin-left:6px;width:16px;height:16px;line-height:14px;text-align:center;border:1px solid #2a3a55;border-radius:4px;font-size:11px;color:#7d93b2;cursor:pointer;vertical-align:middle}
+.cmpb.on{background:#3b82f6;border-color:#3b82f6;color:#fff}
+#cmpbar{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:50;display:none;gap:8px;align-items:center;background:#0d1a2e;border:1px solid #3b82f6;border-radius:24px;padding:7px 10px 7px 14px;box-shadow:0 8px 30px #0008;max-width:95vw;flex-wrap:wrap}
+#cmpbar .cmt{font-family:'JetBrains Mono',monospace;font-size:11px;background:#3b82f622;border-radius:10px;padding:2px 7px;margin-right:4px}#cmpbar .cmt i{cursor:pointer;color:#ff6b6b;font-style:normal}
+#cmpbar button{background:#3b82f6;color:#fff;border:0;border-radius:14px;padding:5px 12px;font-weight:800;cursor:pointer}
+#cmpmodal{position:fixed;inset:0;z-index:60;background:#000b;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:30px 8px}
+#cmpmodal .cmin{background:#0b1322;border:1px solid var(--border);border-radius:12px;max-width:1000px;width:100%;padding:14px}
+.cmpt{width:100%;border-collapse:collapse;font-size:11px}.cmpt th,.cmpt td{border-bottom:1px solid #ffffff10;padding:6px;text-align:left;vertical-align:top}
+.cmpt th{font-family:'JetBrains Mono',monospace;color:#e8f0fe}.cmpt th div{font-family:Inter;font-weight:400;font-size:9.5px;color:var(--muted)}.cmpt td:first-child{color:var(--muted);white-space:nowrap}
+"""
+
+TYPE_ORDER = ["broad", "strategy", "sector", "bond", "cash", "commodity", "options", "multi", "crypto", "currency", "leveraged"]
+
+
+def summary(r):
+    g, ig, tm, ro, rk, d = (r.get(k) or {} for k in ("ownGrade", "incomeGrade", "timing", "rotation", "risk", "dist"))
+    return {"g": g.get("grade"), "s": g.get("score"), "t": g.get("type"), "tl": g.get("typeLabel"), "ig": ig.get("grade"),
+            "is": ig.get("score"), "y": d.get("ttmYield"), "tm": tm.get("code"), "rot": ro.get("grade"), "rs2": ro.get("score"),
+            "rk": rk.get("level")}
+
+
+def _gb(g, big=False):
+    from html import escape
+    if not g:
+        return '<span style="color:#3d5a78">-</span>'
+    c = {"A": "#00d084", "B": "#8bc34a", "C": "#ff9f43", "D": "#ff6b5a", "F": "#ff4757"}[g[0]]
+    return f'<span class="gb{" gbig" if big else ""}" style="color:{c};border-color:{c}88;background:{c}18">{escape(g)}</span>'
+
+
+def gcard(r, why):
+    from html import escape
+    return (f'<div class="gcard" onclick="jmp(\'{r["ticker"]}\')"><div class="h"><span class="t">{r["ticker"]}</span>{_gb(r["ownGrade"]["grade"])}</div>'
+            f'<div class="n" title="{escape(r["name"])}">{escape(r["name"])}</div><div class="w">{why}</div></div>')
+
+
+def grade_sections(data, cfg, label):
+    ok = [r for r in data if r.get("ownGrade") and r["ownGrade"].get("score") is not None]
+    plain = [r for r in ok if r["ownGrade"]["type"] != "leveraged"]
+    cur = cfg.get("cur", "$")
+    def fee(r):
+        e = r["etf"].get("expense")
+        return f'{e:.2f}% fee' if e is not None else "fee n/a"
+    def pick(rows, key, n, one_per_seg=True):
+        rows = sorted(rows, key=key)
+        if not one_per_seg:
+            return rows[:n]
+        seen, a, b = set(), [], []
+        for r in rows:
+            (a if r["etf"]["segment"] not in seen else b).append(r)
+            seen.add(r["etf"]["segment"])
+        return (a + b)[:n]
+    top = pick(plain, lambda r: -r["ownGrade"]["score"], 12)
+    inc = pick([r for r in plain if r["incomeGrade"].get("grade") and r["ownGrade"]["score"] >= 65],
+               lambda r: (-(r["incomeGrade"]["score"] or 0), -(r["dist"].get("ttmYield") or 0)), 9)
+    buy = pick([r for r in plain if r["ownGrade"]["score"] >= 75 and r["timing"].get("code") in ("buy", "accumulate")],
+               lambda r: (r["timing"]["code"] != "buy", -r["ownGrade"]["score"]), 9)
+    cmd = pick([r for r in plain if r["ownGrade"]["type"] == "commodity" or r["etf"]["segment"] == "Gold miners"],
+               lambda r: -r["ownGrade"]["score"], 9)
+    rot = pick([r for r in plain if r["rotation"].get("score") is not None], lambda r: -r["rotation"]["score"], 9)
+    def sec(id_, title, sub, rows, why):
+        if not rows:
+            return ""
+        return f'<div class="gsec" id="{id_}"><div class="stitle">{title}</div><div class="ssub">{sub}</div><div class="gcards">' + "".join(gcard(r, why(r)) for r in rows) + "</div></div>"
+    out = sec("topg", f"&#x1F3C6; Top graded {label} ETFs", "Best absolute grades, one per segment first. Leveraged/inverse funds excluded.", top,
+              lambda r: f'{r["ownGrade"]["score"]}/100 &middot; {r["ownGrade"]["typeLabel"]} &middot; {fee(r)} &middot; {r.get("mktcapFmt") or ""}')
+    out += sec("income", "&#x1F4B0; Best income ETFs", "Highest income grade (yield level, no cuts, stability, growth, payout actually earned) among funds graded B- or better.", inc,
+               lambda r: f'Income {r["incomeGrade"]["grade"]} &middot; {r["dist"].get("ttmYield", 0):.1f}% yield &middot; pays {r["dist"].get("freqLabel", "")} &middot; {r["dist"].get("cuts", "?")} cuts')
+    out += sec("buynow", "&#x23F1; Good time to buy?", "Funds graded B+ or better that are in a buy zone (pullback inside an uptrend) or a healthy uptrend right now.", buy,
+               lambda r: f'{r["timing"]["signal"]} &middot; {r["ownGrade"]["score"]}/100 &middot; {r["pctFromHigh"]:.1f}% below high')
+    out += sec("metals", "&#x1F947; Gold, silver &amp; commodities", "Metal, energy, farm and broad commodity funds (plus gold miners), by grade.", cmd,
+               lambda r: f'{r["etf"]["segment"]} &middot; {fee(r)} &middot; 1Y {(r.get("metrics") or {}).get("ret1y", 0):+.1f}% &middot; {r["timing"]["signal"]}')
+    out += sec("rotation", "&#x1F504; Rotation leaders (for traders)", "Strongest relative strength, dual momentum and segment strength right now - about the next few weeks or months, not about quality.", rot,
+               lambda r: f'Rotation {r["rotation"]["grade"]} ({r["rotation"]["score"]}) &middot; RS {r.get("rsRating", "-")} &middot; {r["etf"]["segment"]}')
+    return out
 
 
 def _r(h, old, new, count=1, label=""):
@@ -137,6 +249,7 @@ def build(data, market="US", cfg=None, meta=None):
     rows = json.loads(dline[len("const D="):].rstrip().rstrip(";"))
     detail = {}
     for r in rows:
+        r["G"] = summary(r)
         hv = {k: r.pop(k) for k in HEAVY if k in r}
         e = r.get("etf") or {}
         for k in ("holdings", "sectors", "assetMix"):
@@ -196,6 +309,64 @@ def build(data, market="US", cfg=None, meta=None):
                   f"Always do your own research and read the fund's PDS / offer document before investing. All prices in {cfg.get('curcode', 'USD')}.</span></footer>",
                   head, count=1, flags=re.S)
 
+    # ── Grade-first layout (main strategy) ─────────────────────────────────────
+    from collections import Counter
+    mk_box = re.search(r'<div style="margin:18px auto 0;max-width:820px.*?</div>', head, flags=re.S)
+    mk_box = mk_box.group(0) if mk_box else ""
+    gs = [((r.get("ownGrade") or {}).get("grade") or "?")[0] for r in data]
+    gc = Counter(gs)
+    tmc = Counter((r.get("timing") or {}).get("code") for r in data)
+    types = [t for t in TYPE_ORDER if any((r.get("ownGrade") or {}).get("type") == t for r in data)]
+    import grading as _g
+    hero = (f'<div class="hero"><h1>{cfg.get("flag", "")} {label} ETF Grades<br><span>Absolute grades &middot; Income &middot; Buy timing &middot; Rotation</span></h1>'
+            f'<p>Every {cfg.get("exch", label)}-listed ETF graded A+ to F against fixed rules for its type - cost, size and survival, tradability, tracking, '
+            f'portfolio quality, long-term results and downside risk - plus separate grades for income reliability, buy timing and rotation, and a check on whether the fund could close. '
+            f'Tap any fund for its full report. Minervini SEPA/VCP is kept as a minor momentum view.</p>'
+            f'<div class="hero-stats"><div class="hs"><div class="hs-n" style="color:#00d084">{gc.get("A", 0)}</div><div class="hs-l">A grades</div></div>'
+            f'<div class="hs"><div class="hs-n" style="color:#8bc34a">{gc.get("B", 0)}</div><div class="hs-l">B grades</div></div>'
+            f'<div class="hs"><div class="hs-n" style="color:#ff9f43">{gc.get("C", 0)}</div><div class="hs-l">C grades</div></div>'
+            f'<div class="hs"><div class="hs-n" style="color:#ff4757">{gc.get("D", 0) + gc.get("F", 0)}</div><div class="hs-l">D / F</div></div>'
+            f'<div class="hs"><div class="hs-n" style="color:#3b82f6">{tmc.get("buy", 0)}</div><div class="hs-l">In buy zone</div></div></div>'
+            f'{mk_box}</div>')
+    sections = f'<div class="section" id="picks">{grade_sections(data, cfg, label)}</div>'
+    seg_opts = "".join(f'<option value="{s}">{s}</option>' for s in sorted(set(r["sector"] for r in data if r.get("sector"))))
+    type_opts = "".join(f'<option value="{t}">{_g.TYPE_LABEL[t]}</option>' for t in types)
+    toolbar = (f'<div id="screener"><div class="toolbar">'
+               f'<button class="fbtn efb on" onclick="setEF(\'all\',this)">All ({len(data)})</button>'
+               f'<button class="fbtn efb" onclick="setEF(\'A\',this)" style="color:#00d084">A ({gc.get("A", 0)})</button>'
+               f'<button class="fbtn efb" onclick="setEF(\'B\',this)" style="color:#8bc34a">B ({gc.get("B", 0)})</button>'
+               f'<button class="fbtn efb" onclick="setEF(\'C\',this)" style="color:#ff9f43">C ({gc.get("C", 0)})</button>'
+               f'<button class="fbtn efb" onclick="setEF(\'DF\',this)" style="color:#ff4757">D/F ({gc.get("D", 0) + gc.get("F", 0)})</button>'
+               f'<div class="tsep"></div>'
+               f'<button class="fbtn efb" onclick="setEF(\'buy\',this)">&#x23F1; Buy zone / accumulate ({tmc.get("buy", 0) + tmc.get("accumulate", 0)})</button>'
+               f'<button class="fbtn efb" onclick="setEF(\'income\',this)">&#x1F4B0; Income 3%+</button>'
+               f'<button class="fbtn efb" onclick="setEF(\'cmdty\',this)">&#x1F947; Commodities</button>'
+               f'<button class="fbtn efb" onclick="setEF(\'avoid\',this)">&#x26D4; Downtrend</button>'
+               f'<button class="fbtn efb" onclick="setEF(\'mv\',this)" title="Minor strategy">&#x1F4C8; Minervini setups</button>'
+               f'<div class="tsep"></div>'
+               f'<input class="srch" id="srch" placeholder="&#x1F50D; Ticker or name..." oninput="render()">'
+               f'<select id="srt" onchange="render()"><option value="grade">&#x2193; Grade</option><option value="income">&#x2193; Income grade</option>'
+               f'<option value="yield">&#x2193; Yield</option><option value="fee">&#x2191; Lowest fee</option><option value="timing">&#x2193; Buy timing</option>'
+               f'<option value="rot">&#x2193; Rotation</option><option value="rs">&#x2193; RS rank</option><option value="p1y">&#x2193; 1-year return</option>'
+               f'<option value="aum">&#x2193; Fund size</option><option value="sepa">&#x2193; Minervini SEPA</option></select>'
+               f'<select id="typ" onchange="render()"><option value="">All ETF types</option>{type_opts}</select>'
+               f'<select id="sec" onchange="render()"><option value="">All Segments</option>{seg_opts}</select>'
+               f'<label style="font-size:11px;color:var(--muted);display:flex;gap:4px;align-items:center;white-space:nowrap"><input type="checkbox" id="lev" onchange="render()"> Leveraged/inverse</label>'
+               f'<span class="cnt" id="cnt"></span></div>'
+               f'<div class="twrap"><table><thead><tr><th>#</th><th>Ticker</th><th>Grade</th><th>Score</th><th>Type</th><th>Income</th><th>Yield</th><th>Fee</th>'
+               f'<th>Buy timing</th><th>Rotation</th><th>Risk</th><th>Price</th><th>Today</th><th>1Y</th><th>{"FUM" if market == "AU" else "AUM"}</th><th>Segment</th><th>SEPA (minor)</th></tr></thead>'
+               f'<tbody id="tbody"></tbody></table></div></div>'
+               f'<div id="cmpbar"><span class="cmsg"></span><button onclick="openCmp()">Compare</button></div>'
+               f'<div id="cmpmodal" onclick="if(event.target===this)this.style.display=\'none\'"><div class="cmin"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="color:#e8f0fe">Compare ETFs</b>'
+               f'<button class="fbtn" onclick="document.getElementById(\'cmpmodal\').style.display=\'none\'">Close</button></div><div class="cmbody"></div></div></div>')
+    a = head.index('<div class="hero">')
+    z = head.index("<footer>")
+    head = head[:a] + hero + sections + toolbar + "\n\n" + head[z:]
+    head = head.replace("</style>", CSS2 + "</style>", 1)
+    head = head.replace('<div class="nlinks"><a href="#rated">Top Rated</a><a href="#picks">Setups</a><a href="#screener">Screener</a></div>',
+                        '<div class="nlinks"><a href="#topg">Top graded</a><a href="#income">Income</a><a href="#buynow">Buy now?</a><a href="#screener">All ETFs</a></div>')
+    head = re.sub(r"<title>.*?</title>", f"<title>{label} ETF Grades &amp; Screener \u2014 {now:%d %b %Y}</title>", head, count=1)
+
     # ── JavaScript swaps ──────────────────────────────────────────────────────
     with open(os.path.join(HERE, "etf_panels.js"), encoding="utf-8") as f:
         panels = f.read()
@@ -248,7 +419,7 @@ function fillDet(i){
   var el=document.getElementById('d'+i),td=el.firstChild,r=(window._RW||[])[i];
   if(!r)return;
   if(!DREADY){td.innerHTML='<div class="empty">'+(DFAIL?'The full analysis file could not be loaded. Refresh the page to try again.':'Loading the full analysis&hellip;')+'</div>';el.dataset.wait='1';return;}
-  try{td.innerHTML=det(r);}catch(e){td.innerHTML='<div class="empty">Could not draw this fund: '+e.message+'</div>';}
+  try{td.innerHTML=detETF(r);}catch(e){td.innerHTML='<div class="empty">Could not draw this fund: '+e.message+'</div>';}
   el.dataset.filled='1';el.dataset.wait='';
   requestAnimationFrame(function(){var dp=el.querySelector('.dpanel');if(dp){balancePanel(dp);fillGaps(dp,dp.querySelector('.xpool'));}});
 }
@@ -323,4 +494,9 @@ render();
 var lv=document.getElementById('lev');var hit=D.filter(function(r){return r.ticker===t;})[0];if(hit&&hit.etf&&hit.etf.leveraged)lv.checked=true;
 document.getElementById('srch').value=t;render();setTimeout(function(){var el=document.getElementById('mr0');if(el){tog(0);el.scrollIntoView({behavior:'smooth',block:'start'});}},150);}catch(e){}})();
 </script>""", label="deep link")
+    with open(os.path.join(HERE, "etf_report.js"), encoding="utf-8") as f:
+        report_js = f.read()
+    js = _r(js, "\nrender();\n(function(){try{var m=", "\n" + report_js + "\nrender();\n(function(){try{var m=", label="report js")
+    js = js.replace("var hit=D.filter(function(r){return r.ticker===t;})[0];if(hit&&hit.etf&&hit.etf.leveraged)lv.checked=true;",
+                    "var hit=D.filter(function(r){return r.ticker===t;})[0];if(hit&&hit.G&&hit.G.t==='leveraged')lv.checked=true;")
     return head + dline + js, side, json.dumps(detail, separators=(",", ":"))

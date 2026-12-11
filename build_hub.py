@@ -8,6 +8,7 @@ from zoneinfo import ZoneInfo
 
 import etf_meta
 from build_dashboard import top_rated
+import grading as G
 
 MELB = ZoneInfo("Australia/Melbourne")
 ORDER = ("US", "AU", "IN")
@@ -46,6 +47,27 @@ def aggregate(results):
 
 
 GUIDE = [
+ ("How to pick an ETF - step by step", """
+<ol>
+<li><b>Decide the job first.</b> Growth for decades (broad shares), steady income (dividend, bond or cash funds), protection and diversification (bonds, gold), or a short-term trade (sector rotation). The job decides which ETF type and which grade matters most to you.</li>
+<li><b>Build a core.</b> Most long-term portfolios are mainly one to three cheap broad funds (home market + global shares + bonds). Use the <i>ETF type</i> filter and the <b>Grade</b> sort to find the A-graded broad funds; fee and size matter most here.</li>
+<li><b>Add satellites only on purpose.</b> Sector, theme, commodity or income funds should be small slices with a reason. Check their <b>Risk</b> rating and worst fall first - a 60% drop in a theme fund is normal history, not bad luck.</li>
+<li><b>For income, read the Income grade, not the headline yield.</b> Look at years with cuts, whether the price held up while it paid, and where the payout comes from. A yield much higher than similar funds is a question, not a gift.</li>
+<li><b>Compare close substitutes.</b> Tick 2-4 funds that track similar things and press Compare: fee, size, tracking, spread and top-10 overlap. Owning two funds with 60% overlap is not diversification.</li>
+<li><b>Check the wrapper.</b> Plain index ETF beats synthetic, ETN or leveraged for holding. Avoid funds flagged with high closure risk unless you accept a forced sale.</li>
+<li><b>Choose when.</b> The <b>Buy timing</b> signal uses trend and pullback rules that suit funds. Long-term investors usually buy in regular amounts regardless and add a little more in buy zones; traders follow the Rotation grade.</li>
+<li><b>Mind tax and currency.</b> For Australians, an ASX-listed version of a US fund can be simpler (no W-8BEN, no US estate exposure, franking where relevant). See the Tax notes in each fund.</li>
+<li><b>Review once or twice a year,</b> not daily: rebalance back to your target mix, check grades have not fallen (fee rises, outflows, closure warnings) and that each fund still does its job.</li>
+</ol>"""),
+ ("How ETF yields and distributions are paid", """
+<p>An ETF collects the dividends, bond interest or option premiums its holdings produce and pays them out to unitholders - monthly, quarterly, half-yearly or yearly. To receive a payment you must own the units <b>before the ex-distribution date</b>; on that date the price falls by roughly the amount being paid (the cash is leaving the fund), so a distribution is not free money - it is part of your return moving from the price into your account. Payment follows a week to several weeks later, in cash or as new units through a reinvestment plan (DRP).</p>
+<p><b>Where the money comes from</b> decides how reliable it is: share dividends follow company profits (cut in recessions); bond and cash interest follows interest rates; option premiums follow volatility and give up upside; gold and crypto produce nothing. Australian share funds usually pass on <b>franking credits</b>. ASX funds also pay out realised <b>capital gains</b>, typically in the June/July payment, which makes some years look like a pay rise that will not repeat.</p>
+<p><b>Three yield numbers you will see:</b> the <i>distribution rate</i> (latest payment annualised - what issuers advertise), the <i>trailing 12-month yield</i> (what was actually paid in the last year), and for US funds the <i>30-day SEC yield</i> (income actually earned after fees, excluding option income and return of capital). When the headline rate is far above the other two, part of the payout is likely <b>return of capital</b> - your own money handed back - and the unit price will keep sliding. Every fund report here shows the payment history, years with cuts, payout growth and whether the price held up while it paid.</p>"""),
+ ("Gold, silver and other commodity ETFs", """
+<p><b>Physically backed metal funds</b> (GLD, IAU, PMGOLD, GOLD, GOLDBEES, SLV, SILVERBEES...) own bars in a vault and track the spot price minus the fee. They pay no income. Gold has tended to hold up when shares fall and to rise when real (inflation-adjusted) interest rates fall; silver adds industrial demand and swings much more.</p>
+<p><b>Futures-based funds</b> (oil, gas, farm goods, broad commodities) cannot store the commodity, so they roll futures contracts every month. When later contracts cost more (contango) each roll costs a little and over years the fund can lag the spot price badly - the reason many oil funds lost money even when oil recovered. Some US futures funds issue K-1 partnership tax forms.</p>
+<p><b>Miners</b> (GDX, GDXJ, MNRS) are shares in mining companies - they amplify the metal\'s moves (often 2-3x) and add company risk. They are graded as equity sector funds.</p>
+<p><b>Currency:</b> unhedged ASX metal funds move with the Australian dollar as well as the metal; Indian metal ETFs track the domestic price including the rupee and import duty.</p>"""),
  ("What an ETF is", """
 <p>An exchange-traded fund is a managed fund whose units trade on the stock exchange like a share. Buying one unit of an S&amp;P/ASX 200 ETF gives you a thin slice of all 200 companies; a gold ETF holds gold bullion in a vault; a bond ETF holds hundreds of bonds. You pay a yearly fee to the issuer (Vanguard, iShares, Betashares, Nippon India and so on), taken out of the fund's assets day by day.</p>
 <p>Most ETFs simply track an index. Some are actively managed, and some use derivatives (leveraged, inverse, buffered or covered-call funds). The name tells you less than the holdings and the product disclosure document, so this site classifies every fund by what it owns.</p>"""),
@@ -137,13 +159,79 @@ def build(results, markets, failed=None):
         trs.append(f'<div class="tcol"><div class="mh">{flags[m]} {labels[m]}</div>{"".join(li) or "<div class=tn>No rated funds yet</div>"}</div>')
 
     guide = "".join(f'<details class="g"><summary>{t}</summary><div class="gb">{b}</div></details>' for t, b in GUIDE)
+
+    def glist(m, rows, why):
+        li = []
+        for r in rows:
+            g = r["ownGrade"]["grade"]
+            c = {"A": "#00d084", "B": "#8bc34a", "C": "#ff9f43", "D": "#ff6b5a", "F": "#ff4757"}.get((g or "?")[0], "#5a7a9a")
+            li.append(f'<a class="trow" href="{pages[m]}#t={r["ticker"]}"><span class="tt">{r["ticker"]}</span>'
+                      f'<span class="tn">{_h.escape(r["name"][:46])}<i>{why(r)}</i></span>'
+                      f'<span class="ts" style="color:{c};font-family:JetBrains Mono;font-weight:800">{g}</span></a>')
+        return "".join(li) or '<div class="tn">None right now</div>'
+    def plainrows(m):
+        return [r for r in results[m][0] if r.get("ownGrade") and r["ownGrade"].get("score") is not None and r["ownGrade"]["type"] != "leveraged"]
+    def per_seg(rows, n):
+        seen, a, b = set(), [], []
+        for r in rows:
+            (a if r["etf"]["segment"] not in seen else b).append(r); seen.add(r["etf"]["segment"])
+        return (a + b)[:n]
+    tg, ti, tb = [], [], []
+    for m in ORDER:
+        if m not in results:
+            continue
+        p = plainrows(m)
+        top = per_seg(sorted(p, key=lambda r: -r["ownGrade"]["score"]), 8)
+        inc = per_seg(sorted([r for r in p if r["incomeGrade"].get("grade") and r["ownGrade"]["score"] >= 65], key=lambda r: -(r["incomeGrade"]["score"] or 0)), 8)
+        buy = sorted([r for r in p if r["ownGrade"]["score"] >= 75 and r["timing"].get("code") == "buy"], key=lambda r: -r["ownGrade"]["score"])[:8]
+        hd = f'<div class="mh">{flags[m]} {labels[m]}</div>'
+        tg.append(f'<div class="tcol">{hd}' + glist(m, top, lambda r: f'{_h.escape(r["etf"]["segment"])} &middot; {r["ownGrade"]["score"]}/100') + '</div>')
+        ti.append(f'<div class="tcol">{hd}' + glist(m, inc, lambda r: f'Income {r["incomeGrade"]["grade"]} &middot; {r["dist"].get("ttmYield", 0):.1f}% &middot; {r["dist"].get("freqLabel", "")}') + '</div>')
+        tb.append(f'<div class="tcol">{hd}' + glist(m, buy, lambda r: f'{_h.escape(r["etf"]["segment"])} &middot; {r["pctFromHigh"]:.1f}% below high') + '</div>')
+    # grade distribution per market and type
+    from collections import Counter
+    dist_rows = []
+    for m in ORDER:
+        if m not in results:
+            continue
+        c = Counter(((r.get("ownGrade") or {}).get("grade") or "?")[0] for r in results[m][0])
+        n = sum(c.values()) or 1
+        segs = "".join(f'<i style="width:{c.get(k, 0)/n*100:.1f}%;background:{col}" title="{k}: {c.get(k, 0)}"></i>' for k, col in (("A", "#00d084"), ("B", "#8bc34a"), ("C", "#ff9f43"), ("D", "#ff6b5a"), ("F", "#ff4757")))
+        dist_rows.append(f'<div class="gdr"><span>{flags[m]} {labels[m]}</span><div class="gdb">{segs}</div><em>' + " &middot; ".join(f'{k} {c.get(k, 0)}' for k in "ABCDF") + '</em></div>')
+    # commodities across markets
+    csegs = ["Gold", "Silver & precious metals", "Gold miners", "Oil & energy commodities", "Industrial metals", "Agriculture", "Broad commodities", "Crypto"]
+    ctab = '<table class="ctab"><tr><th>Segment</th>' + "".join(f'<th>{flags[m]} {labels[m]}</th>' for m in ORDER if m in results) + '</tr>'
+    for sname in csegs:
+        cells = []
+        for m in ORDER:
+            if m not in results:
+                continue
+            rs = sorted([r for r in results[m][0] if r["etf"]["segment"] == sname and r.get("ownGrade") and r["ownGrade"]["type"] != "leveraged"],
+                        key=lambda r: -(r["ownGrade"]["score"] or 0))[:3]
+            cells.append("<td>" + ("".join(f'<a href="{pages[m]}#t={r["ticker"]}"><b>{r["ticker"]}</b> {r["ownGrade"]["grade"]} <i>{(r["etf"].get("expense") or 0):.2f}% &middot; 1Y {(r.get("metrics") or {}).get("ret1y", 0):+.0f}%</i></a>' for r in rs) or '<span style="color:#3d5a78">-</span>') + "</td>")
+        ctab += f'<tr><td class="seg">{sname}</td>{"".join(cells)}</tr>'
+    ctab += '</table>'
+    # rule tables straight from the grading code
+    def pts(lst, unit="%", lower_better=True):
+        return ", ".join(f'{x}{unit}&rarr;{int(y*100)}%' for x, y in lst)
+    rules = '<table class="ctab"><tr><th>ETF type</th><th>Pillar weights (cost / size &amp; survival / tradability / tracking / portfolio / results / downside / income)</th><th>Fee scale (fee &rarr; share of cost points)</th><th>Worst-fall scale</th></tr>'
+    for t in ("broad", "strategy", "sector", "bond", "cash", "commodity", "options", "multi", "crypto", "currency", "leveraged"):
+        rules += f'<tr><td class="seg">{G.TYPE_LABEL[t]}</td><td>{" / ".join(str(x) for x in G.WEIGHTS[t])}</td><td>{pts(G.FEE[t])}</td><td>{pts(G.DRAWDOWN[t])}</td></tr>'
+    rules += '</table>'
+    rules += ('<p class="sub" style="margin-top:8px"><b>Letter grades:</b> ' + ", ".join(f'{l} {s}+' for s, l in G.LETTERS) + '. '
+              '<b>Size:</b> ' + ", ".join(f'US${x/1e6:,.0f}M&rarr;{int(y*100)}%' for x, y in G.AUM_USD[:-1]) + '. <b>Age:</b> ' + ", ".join(f'{x}y&rarr;{int(y*100)}%' for x, y in G.AGE) +
+              '. <b>Traded per day:</b> ' + ", ".join(f'US${x/1e6:g}M&rarr;{int(y*100)}%' for x, y in G.ADV_USD[:-1]) + '. <b>Spread:</b> ' + pts(G.SPREAD) +
+              '. <b>Price vs NAV:</b> ' + pts(G.PD) + '. <b>Top-10 weight:</b> ' + pts(G.TOP10) + '. <b>P/E:</b> ' + ", ".join(f'{x}&rarr;{int(y*100)}%' for x, y in G.PE) +
+              '. <b>Return/volatility:</b> ' + ", ".join(f'{x}&rarr;{int(y*100)}%' for x, y in G.SHARPE) + '. <b>Caps:</b> leveraged/inverse F, ETN C, under 1 year B, under US$10M C-. '
+              'Income grade: yield level 30, no cuts 30, stability 15, growth 15, payout earned 10 (capped at C+ for an 8%+ yield with a falling price). '
+              'Buy timing: 200-day average and its direction, 12-1 month momentum, pullback size against the fund\'s own volatility, RSI. Rotation: RS rank 40, dual momentum 20, trend stack 20, segment strength 20.</p>')
     data = json.dumps({"rows": rows, "pages": pages, "labels": labels, "flags": flags,
                        "have": [m for m in ORDER if m in results]}, separators=(",", ":"))
     warn = (f'<div class="warn">This run could not refresh: {", ".join(labels[m] for m in failed)}. Those pages may be missing or out of date.</div>' if failed else "")
 
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ETF Map &mdash; SEPA+VCP across US, ASX and India &mdash; {now:%d %b %Y}</title>
+<title>ETF Grades &amp; Map &mdash; US, ASX and India &mdash; {now:%d %b %Y}</title>
 <meta name="description" content="Every US, ASX and NSE ETF mapped by segment with Minervini SEPA + VCP, ETF quality, ratings and a plain-English guide to how ETFs work.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -183,16 +271,41 @@ details.g{{background:var(--bg2);border:1px solid var(--border);border-radius:10
 details.g summary{{cursor:pointer;padding:12px 14px;font-weight:700;font-size:14px;list-style:none}}details.g summary::before{{content:'\\25B8  ';color:var(--blue)}}details.g[open] summary::before{{content:'\\25BE  '}}
 .gb{{padding:0 16px 12px;color:#c9d6e8;font-size:13px;line-height:1.65}}.gb li{{margin-bottom:6px}}
 .warn{{border:1px solid #ff9f4366;background:#ff9f4314;color:#ffb877;border-radius:8px;padding:8px 12px;font-size:12px;margin-top:12px}}
+.gdist{{display:flex;flex-direction:column;gap:8px}}.gdr{{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;align-items:center;font-size:12px}}
+.gdb{{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#0b1322}}.gdb i{{display:block;height:100%}}.gdr em{{grid-column:2;font-style:normal;color:var(--muted);font-size:10.5px}}
+.ctab{{width:100%;border-collapse:separate;border-spacing:3px;font-size:11px}}.ctab th{{text-align:left;color:var(--muted);font-size:10px;padding:4px 6px}}
+.ctab td{{background:var(--bg2);border-radius:6px;padding:6px 7px;vertical-align:top;line-height:1.55}}.ctab td.seg{{font-weight:700;white-space:nowrap}}
+.ctab a{{display:block}}.ctab i{{font-style:normal;color:var(--muted);font-size:9.5px}}
 footer{{color:var(--muted);font-size:11px;text-align:center;padding:30px 10px 40px;line-height:1.7;border-top:1px solid var(--border);margin-top:40px}}
 @media(max-width:600px){{.hero h1{{font-size:25px}}.map td.seg{{width:120px;white-space:normal}}}}
 </style></head><body>
-<nav><div class="logo"><span class="dot"></span>SEPA+VCP ETF Map</div>
+<nav><div class="logo"><span class="dot"></span>ETF Grades</div>
 <div class="mnav"><a class="on" href="index.html">&#x1F5FA; Map</a>{"".join(f'<a href="{pages[m]}">{flags[m]} {labels[m]}</a>' for m in ORDER)}</div>
 <span class="badge">&#9679; Live &mdash; {now:%d %b %Y}</span></nav>
 <div class="wrap">
-<div class="hero"><h1>Every ETF, three markets<br><span>US &middot; ASX &middot; India</span></h1>
-<p>Minervini's SEPA trend template and VCP, adapted to how ETFs are judged: fees, fund size, liquidity, NAV tracking, risk-adjusted returns and ratings. Every listed ETF is mapped by what it owns so the same segment can be compared across markets. Open a market for the full screener and a plain-English profile of every fund.</p>{warn}</div>
+<div class="hero"><h1>Every ETF, graded<br><span>US &middot; ASX &middot; India</span></h1>
+<p>Every listed ETF graded A+ to F against fixed rules for its type - cost, size and survival, tradability, tracking, portfolio quality, long-term results and downside risk - with separate grades for income reliability, buy timing and rotation, and a check on whether each fund could close. Same scale in every market. Open a market for the full screener and a plain-English report on every fund.</p>{warn}</div>
 <div class="mcards">{"".join(cards)}</div>
+
+<h2>&#x1F3C5; How every ETF grades</h2>
+<p class="sub">Absolute grades A+ to F against fixed rules for each ETF type - the same scale in every market.</p>
+<div class="gdist">{"".join(dist_rows)}</div>
+
+<h2>&#x1F3C6; Top graded ETFs</h2>
+<p class="sub">Best absolute grades per market, one per segment first (leveraged/inverse excluded).</p>
+<div class="tcols">{"".join(tg)}</div>
+
+<h2>&#x1F4B0; Best income ETFs</h2>
+<p class="sub">Highest income grade among funds graded B- or better: yield level, years without cuts, stability, payout growth and whether the price held up while it paid.</p>
+<div class="tcols">{"".join(ti)}</div>
+
+<h2>&#x23F1; In a buy zone now</h2>
+<p class="sub">Funds graded B+ or better that have pulled back inside a rising long-term trend - the lower-risk moment for long-term buyers to add.</p>
+<div class="tcols">{"".join(tb)}</div>
+
+<h2>&#x1F947; Gold, silver &amp; commodities across markets</h2>
+<p class="sub">The three best-graded funds in each commodity segment per market, with fee and 1-year return.</p>
+<div class="mapwrap">{ctab}</div>
 
 <h2>&#x1F5FA; Cross-market ETF map</h2>
 <p class="sub">Rows are segments (by what the fund holds), columns are markets. Colour shows the measure you pick. Tickers are the three strongest funds in each cell by RS rank - tap to open the full profile. Faded tickers trade too thinly for the full screener.</p>
@@ -201,9 +314,13 @@ footer{{color:var(--muted);font-size:11px;text-align:center;padding:30px 10px 40
 </div>
 <div class="mapwrap"><table class="map" id="map"></table></div>
 
-<h2>&#x2B50; Top rated ETFs</h2>
+<h2>&#x2B50; Independent ratings</h2>
 <p class="sub">Highest combined rating per market, one fund per segment first; leveraged/inverse, low-quality and thinly traded funds are left out. US ratings combine Morningstar, Zacks and the screener's own peer rating; ASX and India use the screener rating because no free third-party ETF ratings exist there.</p>
 <div class="tcols">{"".join(trs)}</div>
+
+<h2>&#x1F4CF; How the grades work - every rule</h2>
+<p class="sub">Each pillar is scored 0-100% on a fixed scale and multiplied by the type's weight. Pillars without data are left out and the score is rescaled; if less than 60 of 100 points have data the grade is marked provisional.</p>
+<div class="mapwrap">{rules}</div>
 
 <h2>&#x1F4D8; How ETFs work &mdash; and how to read this site</h2>
 <p class="sub">Tap a topic. The same explanations appear next to each indicator inside the market screeners.</p>

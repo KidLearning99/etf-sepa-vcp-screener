@@ -38,7 +38,11 @@ SEGMENTS = [
     ("Cash & money market", "Cash"),
     ("Gold", "Commodity"),
     ("Silver & precious metals", "Commodity"),
-    ("Commodities & energy", "Commodity"),
+    ("Gold miners", "Equity"),
+    ("Oil & energy commodities", "Commodity"),
+    ("Industrial metals", "Commodity"),
+    ("Agriculture", "Commodity"),
+    ("Broad commodities", "Commodity"),
     ("Crypto", "Crypto"),
     ("Multi-asset", "Multi-Asset"),
     ("Currency", "Currency"),
@@ -48,7 +52,7 @@ ASSET_CLASS = dict(SEGMENTS)
 SEGMENT_ORDER = {s: i for i, (s, _) in enumerate(SEGMENTS)}
 
 LEV_RE = re.compile(
-    r"\b(2x|3x|-1x|-2x|-3x|1\.5x|1\.75x|1\.25x|ultra|ultrapro|ultrashort|leveraged|lev\b|inverse|bear\b|bearish|short\b|"
+    r"\b(double|triple|2x|3x|-1x|-2x|-3x|1\.5x|1\.75x|1\.25x|ultra|ultrapro|ultrashort|leveraged|lev\b|inverse|bear\b|bearish|short\b|"
     r"geared|strong bear|daily target|daily inverse|bull 2x|bull 3x|direxion daily|proshares ultra|"
     r"tradr|defiance daily|t-rex|graniteshares 2x|leverage shares|-1x|"
     r"vix|long/short|long short)\b", re.I)
@@ -63,6 +67,7 @@ def is_leveraged(name, category="", asx_type=""):
     if re.search(r"\b(short[- ]term|short[- ]duration|short maturity|ultra[- ]short (term|duration|income|bond))\b", n, re.I):
         # "short-term bond" funds are not inverse funds
         n = re.sub(r"\b(short[- ]term|short[- ]duration|short maturity|ultra[- ]short (term|duration|income|bond))\b", "", n, flags=re.I)
+    n = re.sub(r"ultrashort (bond|term|duration|income|municipal|government)|ultra[- ]short", " ", n, flags=re.I)
     return bool(LEV_RE.search(n))
 
 
@@ -70,9 +75,13 @@ def is_leveraged(name, category="", asx_type=""):
 RULES = [
     ("Crypto", r"bitcoin|ethereum|\bether\b|crypto|solana|\bxrp\b|blockchain|digital asset"),
     ("Options income", r"autocall|weeklypay|weekly pay|defined protection|protected|outcome|target ?income|0dte|covered call|buywrite|buy-write|option income|premium income|yieldmax|\bbuffer\b|defined outcome|\bjepi|equity premium|income strategy"),
-    ("Gold", r"\bgold\b(?! miners)(?!.*miner)|goldbees|goldetf|goldcase|goldiam"),
-    ("Silver & precious metals", r"silver|platinum|palladium|precious metal"),
-    ("Commodities & energy", r"commodit|crude|\boil\b(?!.*(service|gas producers|exploration))|natural gas futures|\bgrain|agricultur|\bcopper futures|uranium futures|broad commodity|bloomberg commodity"),
+    ("Gold miners", r"gold explorers|precious metal miners|gold miners|gold mining|junior gold|gold producers|\bgdxj?\b|silver miners|precious metals miners|gold & silver miners"),
+    ("Gold", r"\bgold\b(?! miners)(?!.*miner)|goldbees|goldetf|goldcase|goldiam|bullion"),
+    ("Silver & precious metals", r"silver(?! miners)|platinum|palladium|precious metal"),
+    ("Oil & energy commodities", r"crude|brent|\bwti\b|oil futures|oil fund|united states oil|natural gas futures|united states natural gas|gasoline|energy commodit|\buso\b|\bung\b"),
+    ("Industrial metals", r"copper(?! miners)(?=.*(futures|physical|fund|etf|metal))|aluminium|aluminum|nickel|zinc|industrial metal|base metal|uranium(?! miners)(?=.*(physical|trust|futures))|battery metals futures"),
+    ("Agriculture", r"agricultur(?!.*(producers|companies|business))|\bgrain|wheat|corn\b|soybean|sugar|coffee|cocoa|cattle|livestock|softs"),
+    ("Broad commodities", r"commodit(?!y producers)|bloomberg commodity|s&p gsci|diversified commodity|rogers international|commodity strategy|commodity index"),
     ("Currency", r"^(?!.*(hedged|local currency|bond|equity|shares|stock)).*(currency|dollar index|currencyshares|\bfx\b|u\.s\. dollar etf|us dollar etf)"),
     ("Cash & money market", r"money market|cash|overnight|liquid ?bees|liquidetf|liquid etf|t-?bill|treasury bill|0-3 month|0-1 year|1-3 month|ultra short|\bliquid\b"),
     ("Inflation-linked", r"inflation|\btips\b|inflation-linked|linked bond"),
@@ -161,9 +170,13 @@ def classify(market, name, category="", underlying="", asx_type=""):
     if market == "AU" and BROAD_AU.search(text) and not re.search(r"dividend|equal|small|mid|ex-20|ex20|sector|financ|resource|bank|tech|property|yield|income|quality|value|momentum", name, re.I):
         return _seg("Broad market - Australia")
 
+    FI = ("High yield", "Corporate & credit", "Broad bonds", "Government bonds", "Floating rate & short term", "Inflation-linked")
+    is_equity = re.search(r"\b(shares|equit|stock|dividend)", text, re.I) and not re.search(r"bond|credit|loan|debt|treasur|fixed income", text, re.I)
     for seg, rx in RULES:
+        if seg in FI and is_equity:
+            continue
         if rx.search(text):
-            return _seg(seg)
+            return _seg("Dividend & income" if seg == "High yield" and is_equity else seg)
     # Nothing matched: a plain index fund on its home market is broad market
     if market == "IN":
         return _seg("Broad market - India")

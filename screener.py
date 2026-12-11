@@ -29,6 +29,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import etf_meta
 import asx_report
 import india_amfi
+import grading
 
 MELBOURNE = ZoneInfo("Australia/Melbourne")
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -219,12 +220,12 @@ def load_ratings():
         return {}
 
 # ── Batch download price history for a chunk of tickers ──────────────────────
-def download_chunk(tickers, period="2y"):   # 2y: 1y for scoring + 1y for the backtest
+def download_chunk(tickers, period="5y"):   # 5y: long-term grade, distributions, scoring, backtest
     """Download OHLCV for a batch of tickers in one request. Returns dict ticker->df."""
     try:
         raw = yf.download(
             tickers, period=period, interval="1d",
-            group_by="ticker", auto_adjust=True,
+            group_by="ticker", auto_adjust=True, actions=True,
             progress=False, threads=True
         )
     except Exception as e:
@@ -786,11 +787,23 @@ def price_metrics(hist):
         out.update(vol=round(vol * 100, 1), maxDD=round(dd * 100, 1),
                    sharpe1y=round(ann / vol, 2) if vol > 0 else None,
                    sortino1y=round(ann / dvol, 2) if dvol else None)
+    def window(n):
+        rr = r.tail(n)
+        ann = (c.iloc[-1] / c.iloc[-len(rr) - 1]) ** (252 / len(rr)) - 1
+        v = float(rr.std() * math.sqrt(252))
+        w = c.tail(len(rr) + 1)
+        return ann, v, float((w / w.cummax() - 1).min())
     if len(r) >= 700:          # ~3 years
-        n = len(r)
-        ann3 = (c.iloc[-1] / c.iloc[-n - 1]) ** (252 / n) - 1
-        vol3 = float(r.std() * math.sqrt(252))
-        out.update(ret3y=round(ann3 * 100, 2), sharpe3y=round(ann3 / vol3, 2) if vol3 > 0 else None)
+        a3, v3, d3 = window(756)
+        out.update(ret3y=round(a3 * 100, 2), sharpe3y=round(a3 / v3, 2) if v3 > 0 else None, maxDD3y=round(d3 * 100, 1))
+    if len(r) >= 1150:         # ~4.5+ years
+        a5, v5, d5 = window(1260)
+        out.update(ret5y=round(a5 * 100, 2), sharpe5y=round(a5 / v5, 2) if v5 > 0 else None, maxDD5y=round(d5 * 100, 1),
+                   years=round(len(r) / 252, 1))
+    if len(c) > 253:
+        out["mom12_1"] = round((c.iloc[-22] / c.iloc[-253] - 1) * 100, 2)
+    if len(r) >= 40:
+        out["vol20"] = round(float(r.tail(20).std() * math.sqrt(252)) * 100, 1)
     tail = hist.tail(20)
     out["adv"] = float((tail["Close"] * tail["Volume"]).mean()) if len(tail) else 0.0
     # IBD-style RS score: recent quarter weighted double
@@ -866,6 +879,30 @@ def yahoo_fund(sym, want_holdings=True):
             sw = fd.sector_weightings or {}
             f["sectors"] = sorted([[k.replace("_", " ").title(), round(float(v) * 100, 1)] for k, v in sw.items() if v and float(v) > 0.005],
                                   key=lambda x: -x[1])[:6]
+            try:
+                f["description"] = (fd.description or "").strip()[:1200] or None
+            except Exception:
+                pass
+            try:
+                eh = fd.equity_holdings
+                if eh is not None and len(eh.columns):
+                    col = eh.columns[0]
+                    val = {}
+                    for k, kk in (("Price/Earnings", "pe"), ("Price/Book", "pb"), ("Price/Sales", "ps"), ("Price/Cashflow", "pcf")):
+                        x = eh.loc[k, col] if k in eh.index else None
+                        if x is not None and x == x and float(x) > 0.001:
+                            val[kk] = round(1 / float(x), 1)     # Yahoo stores the inverse (earnings yield etc.)
+                    if val:
+                        f["valuation"] = val
+            except Exception:
+                pass
+            try:
+                br = fd.bond_ratings or {}
+                cr = {k: round(float(v), 4) for k, v in br.items() if v and float(v) > 0.001}
+                if sum(cr.values()) > 0.5:
+                    f["credit"] = cr
+            except Exception:
+                pass
             ops = fd.fund_operations
             if ops is not None and len(ops.columns):
                 col = ops.columns[0]
@@ -1042,7 +1079,45 @@ def age_years(d):
         return None
 
 
-TIMING_SEGS = {"Global developed", "Emerging markets", "Asia & other regions", "Gold", "Silver & precious metals", "Commodities & energy", "Crypto"}
+TIMING_SEGS = {"Global developed", "Emerging markets", "Asia & other regions", "Gold", "Silver & precious metals", "Oil & energy commodities", "Industrial metals", "Agriculture", "Broad commodities", "Crypto"}
+
+
+FX_USD = {"US": 1.0, "AU": 0.65, "IN": 0.012}     # fallbacks; refreshed at start
+TNX = None
+
+
+def load_fx():
+    global TNX
+    for m, sym, inv in (("AU", "AUDUSD=X", False), ("IN", "INR=X", True)):
+        try:
+            h = yf.download(sym, period="5d", progress=False, auto_adjust=True)
+            v = float(h["Close"].dropna().iloc[-1].iloc[0] if hasattr(h["Close"], "columns") else h["Close"].dropna().iloc[-1])
+            FX_USD[m] = round(1 / v if inv else v, 6)
+        except Exception as e:
+            print(f"FX {sym} failed, using {FX_USD[m]}: {e}")
+    try:
+        t = yf.download("^TNX", period="2y", progress=False, auto_adjust=True)["Close"]
+        TNX = (t.iloc[:, 0] if hasattr(t, "columns") else t).dropna()
+    except Exception as e:
+        print(f"10-year yield unavailable: {e}")
+    print(f"FX to USD: {FX_USD}")
+
+
+def rate_sensitivity(hist):
+    """Empirical duration of a US bond fund: how much it moves per 1% change in
+    the 10-year Treasury yield over the last year (regression of daily moves)."""
+    if TNX is None:
+        return None
+    try:
+        c = hist["Close"].astype(float)
+        df = pd.DataFrame({"r": c.pct_change(), "dy": TNX.reindex(c.index).ffill().diff()}).dropna().tail(252)
+        if len(df) < 120 or df["dy"].var() == 0:
+            return None
+        beta = df["r"].cov(df["dy"]) / df["dy"].var()
+        d = -beta * 100
+        return round(d, 1) if -5 < d < 40 else None
+    except Exception:
+        return None
 
 
 def run_market(m, ratings_ext):
@@ -1051,12 +1126,12 @@ def run_market(m, ratings_ext):
     uni = {"US": universe_us, "AU": universe_au, "IN": universe_in}[m]()
     codes = sorted(uni)
     if TEST_LIMIT:
-        keep = [c for c in ("SPY", "QQQ", "TLT", "GLD", "XLE", "TQQQ", "VAS", "IVV", "NDQ", "GOLD", "NIFTYBEES", "GOLDBEES", "BANKBEES") if c in uni]
+        keep = [c for c in ("SPY", "QQQ", "TLT", "GLD", "SLV", "USO", "VYM", "JEPI", "HYG", "SGOV", "GDX", "XLE", "TQQQ", "IBIT", "VAS", "IVV", "NDQ", "VHY", "IHD", "VAF", "AAA", "GOLD", "PMGOLD", "ETPMAG", "QAU", "OOO", "NIFTYBEES", "GOLDBEES", "SILVERBEES", "BANKBEES", "LIQUIDBEES", "MON100") if c in uni]
         codes = keep + [c for c in codes if c not in keep][:TEST_LIMIT]
     ysym = {c: c + cfg["suffix"] for c in codes}
     back = {v: k for k, v in ysym.items()}
 
-    bench = download_chunk([cfg["bench"]], period="3y").get(cfg["bench"])
+    bench = download_chunk([cfg["bench"]], period="5y").get(cfg["bench"])
     SPY_CLOSE = None
     if bench is not None and not bench.empty:
         SPY_CLOSE = bench["Close"].astype(float)
@@ -1067,7 +1142,7 @@ def run_market(m, ratings_ext):
     hist_map = {}
     syms = list(ysym.values())
     for i in range(0, len(syms), 50):
-        got = download_chunk(syms[i:i + 50], period="3y")
+        got = download_chunk(syms[i:i + 50], period="5y")
         for k, v in got.items():
             hist_map[back[k]] = v
         if (i // 50) % 10 == 0:
@@ -1161,7 +1236,7 @@ def run_market(m, ratings_ext):
             st = nse.get(c)
             if st:
                 e["nseUnderlying"] = st.get("assets")
-        for k in ("holdings", "top10", "assetMix", "sectors", "turnover", "catExpense", "beta3y"):
+        for k in ("holdings", "top10", "assetMix", "sectors", "turnover", "catExpense", "beta3y", "description", "valuation", "credit"):
             if y.get(k) is not None:
                 e[k] = y[k]
         if m == "US":
@@ -1224,10 +1299,42 @@ def run_market(m, ratings_ext):
             r["decision"] = None
         finish_text(r, cfg)
         del r["_ticker_raw"]
+    # ── Absolute grades: the main strategy ─────────────────────────────────
+    usd = FX_USD.get(m, 1.0)
+    bmom = None
+    if SPY_CLOSE is not None and len(SPY_CLOSE) > 253:
+        bmom = round((float(SPY_CLOSE.iloc[-22]) / float(SPY_CLOSE.iloc[-253]) - 1) * 100, 2)
+    for r in out:
+        h = hist_map[r["ticker"]]
+        r["metrics"]["benchMom12_1"] = bmom
+        c = h["Close"].astype(float)
+        r["ma200prev"] = round(float(c.tail(221).head(200).mean()), 3) if len(c) >= 221 else None
+        typ = grading.TYPE_OF_SEGMENT.get(r["etf"]["segment"], "strategy")
+        r["dist"] = grading.distributions(h, r["price"], r["etf"]["segment"], typ)
+        if r["etf"].get("yield") is None and r["dist"].get("ttmYield") is not None:
+            r["etf"]["yield"] = r["dist"]["ttmYield"]
+        if m == "US" and typ in ("bond", "cash"):
+            d = rate_sensitivity(h)
+            if d is not None:
+                r["etf"]["rateSens"] = d
+        r["ownGrade"] = grading.own_grade(r, usd)
+        r["incomeGrade"] = grading.income_grade(r)
+        r["timing"] = grading.timing(r)
+    seg_rs = {}
+    for r in out:
+        if r.get("rsRating") is not None and not r["etf"].get("leveraged"):
+            seg_rs.setdefault(r["etf"]["segment"], []).append(r["rsRating"])
+    seg_strength = {k: sorted(v)[len(v) // 2] for k, v in seg_rs.items() if len(v) >= 3}
+    for r in out:
+        r["rotation"] = grading.rotation(r, seg_strength)
+        r["risk"] = grading.failure_risk(r, usd)
+    from collections import Counter
+    print(f"{m}: grades " + str(sorted(Counter(r["ownGrade"]["grade"] for r in out).items(), key=lambda x: str(x[0]))))
+
     bt = decision.backtest({r["ticker"]: hist_map[r["ticker"]].tail(504) for r in out if not r["etf"].get("leveraged")},
                            SPY_CLOSE, min_adv=cfg["min_adv"])
     print(f"{m}: backtest {bt}")
-    out.sort(key=lambda x: (x["sepaScore"], x["vcpScore"]), reverse=True)
+    out.sort(key=lambda x: ((x.get("ownGrade") or {}).get("score") or 0, x["sepaScore"]), reverse=True)
 
     # Light rows for the hub map: every priced ETF
     detail = {r["ticker"]: r for r in out}
@@ -1239,6 +1346,9 @@ def run_market(m, ratings_ext):
                          "rs": r.get("rsRating"), "r3": met.get("ret3m"), "r1y": met.get("ret1y"),
                          "rt": r["rating"].get("score"), "q": r["quality"]["score"], "aum": r["mktcap"] or None,
                          "lev": r["etf"].get("leveraged", False), "d": 1,
+                         "g": r["ownGrade"]["grade"], "gs": r["ownGrade"]["score"], "ig": r["incomeGrade"].get("grade"),
+                         "y": r["dist"].get("ttmYield"), "tm": r["timing"].get("code"), "rot": r["rotation"].get("grade"),
+                         "fee": r["etf"].get("expense"),
                          "act": (r.get("decision") or {}).get("action")})
         else:
             u = uni.get(c, {})
@@ -1246,7 +1356,8 @@ def run_market(m, ratings_ext):
             seg, _, lev = etf_meta.classify(m, nm, u.get("category") or "", u.get("assetType") or "", u.get("type") or "")
             lite.append({"t": c, "n": nm[:60], "seg": seg, "rs": met.get("rsRating"), "r3": met.get("ret3m"),
                          "r1y": met.get("ret1y"), "lev": lev, "d": 0, "adv": round(met.get("adv") or 0)})
-    meta = {"market": market, "backtest": bt, "universe": len(codes), "priced": len(hist_map),
+    meta = {"market": market, "backtest": bt, "universe": len(codes), "priced": len(hist_map), "fxUsd": usd,
+            "segStrength": seg_strength,
             "report": ASX_REPORT_LABEL if m == "AU" else None}
     return out, lite, meta
 
@@ -1278,6 +1389,7 @@ if __name__ == "__main__":
     import sys, traceback
     print(f"SEPA+VCP ETF Screener - {datetime.now(MELBOURNE):%d %b %Y %H:%M} Melbourne")
     ratings_ext = load_ratings()
+    load_fx()
     results, failed = {}, []
     for m in ONLY:
         try:
