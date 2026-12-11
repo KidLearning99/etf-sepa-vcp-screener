@@ -196,9 +196,52 @@ function reportCard(r){
   return o;
 }
 
+
+// ── Price now and over the year (actual traded prices, not dividend-adjusted) ──
+function _pfmt(v){if(!_num(v))return '-';return CUR+(v<10?v.toFixed(3):v.toFixed(2));}
+function _pct(v){if(!_num(v))return '-';return '<span style="color:'+(v>=0?'#00d084':'#ff4757')+'">'+(v>=0?'+':'')+v.toFixed(2)+'%</span>';}
+function _dt(s){try{var d=new Date(s+'T00:00:00');return d.toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'});}catch(e){return s;}}
+function priceSpark(w,hi,lo){
+  if(!w||w.length<3)return '';
+  var W=600,H=150,p=6,n=w.length,mn=Infinity,mx=-Infinity;w.forEach(function(x){mn=Math.min(mn,x[1]);mx=Math.max(mx,x[1]);});
+  var rg=(mx-mn)||1,X=function(i){return p+i*(W-2*p)/(n-1);},Y=function(v){return H-p-(v-mn)/rg*(H-2*p);};
+  var d=w.map(function(x,i){return (i?'L':'M')+X(i).toFixed(1)+' '+Y(x[1]).toFixed(1);}).join(' ');
+  var up=w[n-1][1]>=w[0][1],c=up?'#00d084':'#ff4757';
+  var ih=0,il=0;w.forEach(function(x,i){if(x[1]>w[ih][1])ih=i;if(x[1]<w[il][1])il=i;});
+  return '<svg class="pxs" viewBox="0 0 '+W+' '+(H+18)+'" preserveAspectRatio="none"><path d="'+d+' L'+X(n-1)+' '+(H-p)+' L'+X(0)+' '+(H-p)+' Z" fill="'+c+'18"/><path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="2" vector-effect="non-scaling-stroke"/>'+
+    '<circle cx="'+X(ih)+'" cy="'+Y(w[ih][1])+'" r="3.5" fill="#00d084"/><circle cx="'+X(il)+'" cy="'+Y(w[il][1])+'" r="3.5" fill="#ff4757"/>'+
+    '<text x="'+p+'" y="'+(H+15)+'" fill="#7d93b2" font-size="11">'+_dt(w[0][0])+'</text><text x="'+(W-p)+'" y="'+(H+15)+'" fill="#7d93b2" font-size="11" text-anchor="end">'+_dt(w[n-1][0])+'</text></svg>';
+}
+function priceHTML(r){
+  var x=r.px;
+  if(!x)return para('Price history is not available for this fund yet.');
+  var o='<div class="pxh"><div><span>Last price</span><b>'+_pfmt(x.last)+'</b><em>'+_dt(x.lastDate)+' close</em></div>'+
+    '<div><span>Day change</span><b>'+_pct(x.chg)+'</b><em>previous close '+_pfmt(x.prev)+'</em></div>'+
+    '<div><span>52-week high</span><b>'+_pfmt(x.hi52)+'</b><em>'+_dt(x.hi52d)+'</em></div>'+
+    '<div><span>52-week low</span><b>'+_pfmt(x.lo52)+'</b><em>'+_dt(x.lo52d)+'</em></div></div>';
+  var pos=x.hi52>x.lo52?(x.last-x.lo52)/(x.hi52-x.lo52)*100:50;
+  o+='<div class="pxr"><span>'+_pfmt(x.lo52)+'</span><div><i style="left:'+Math.max(0,Math.min(100,pos))+'%"></i></div><span>'+_pfmt(x.hi52)+'</span></div>'+
+     '<div class="rli" style="color:#7d93b2;text-align:center">Now '+Math.round(pos)+'% of the way from the 52-week low to the high &middot; '+((x.last/x.hi52-1)*100).toFixed(1)+'% below the high &middot; '+((x.last/x.lo52-1)*100).toFixed(1)+'% above the low</div>';
+  o+=priceSpark(x.w,x.hi52,x.lo52);
+  var rows=[];
+  ['1 week','1 month','3 months','6 months'].forEach(function(k){if(x.ago[k])rows.push([k+' ago',x.ago[k]]);});
+  if(x.ytd)rows.push(['Start of '+x.lastDate.slice(0,4)+' (YTD)',x.ytd]);
+  ['1 year','3 years'].forEach(function(k){if(x.ago[k])rows.push([k+' ago',x.ago[k]]);});
+  o+='<table class="pxt"><tr><th>Compared with</th><th>Date</th><th>Price then</th><th>Change to now</th></tr>'+rows.map(function(a){return '<tr><td>'+a[0]+'</td><td>'+_dt(a[1][0])+'</td><td>'+_pfmt(a[1][1])+'</td><td>'+_pct(a[1][2])+'</td></tr>';}).join('')+'</table>';
+  var m=r.metrics||{},y1=x.ago['1 year'];
+  if(y1&&_num(m.ret1y)){
+    var dy=y1[1]?x.div1y/y1[1]*100:0;
+    o+=para('<b>Price change vs total return (1 year):</b> the price moved '+_pct(y1[2])+', but '+(x.div1y>0?'the fund also paid <b>'+CUR+x.div1y.toFixed(x.div1y<1?3:2)+'</b> a unit in distributions (about '+dy.toFixed(1)+'% of the price a year ago), so the <b>total return</b> was ':'with no distributions the total return was ')+_pct(m.ret1y)+'. '+
+      (x.div1y>0&&y1[2]<0&&m.ret1y>y1[2]?'For an income fund a falling price can be normal: each payout comes out of the unit price on the ex-date. What matters is whether price + payouts together came out ahead.':'Distributions are the gap between the two numbers.'));
+  }
+  o+='<details class="ec-w"><summary>How to read these prices</summary>These are the actual prices the fund traded at (the screener table&#39;s returns, charts and grades use total-return figures that add distributions back in). The 52-week range shows where today&#39;s price sits in the last year. A fund near its high is in an uptrend; near its low it is weak or has just paid a big distribution. On the ex-date of a distribution the price drops by roughly the payout, so compare prices across ex-dates with that in mind.'+(MKTC==='AU'?' ASX prices are delayed closing prices; check your broker for the live bid and ask.':'')+'</details>';
+  return o;
+}
+
 function etfReport(r){
   return '<div class="report">'+reportCard(r)+
-    sec('&#128203; What it does &amp; fund facts','',whatItDoes(r),true)+
+    sec('&#128178; Price now and over the year','52-week range, past prices, price vs total return',priceHTML(r),true)+
+    sec('&#128203; What it does &amp; fund facts','',whatItDoes(r),false)+
     sec('&#128188; Holdings &amp; financials','valuation, credit, rates, structure',portfolioHTML(r),false)+
     sec('&#128176; Income &amp; distributions','yield, payment history, reliability',incomeHTML(r),false)+
     sec('&#9201; Good time to buy?','ETF trend and pullback indicators',timingHTML(r),false)+
@@ -245,7 +288,7 @@ function row(r,i){
   var cmp=CMP.indexOf(r.ticker)>=0;
   return '<tr class="main-row" onclick="tog('+i+')" id="mr'+i+'">'+
     '<td style="color:#253550;font-size:10px">'+(i+1)+'</td>'+
-    '<td><div class="tkr">'+r.ticker+'<span class="cmpb'+(cmp?' on':'')+'" title="Add to compare" onclick="event.stopPropagation();toggleCmp(\''+r.ticker+'\',this)">'+(cmp?'&#10003;':'+')+'</span></div><div class="co" title="'+_esc(r.name)+'">'+_esc(r.name)+'</div></td>'+
+    '<td><div class="tkr">'+r.ticker+'<span class="cmpb'+(cmp?' on':'')+'" title="Add to compare" onclick="event.stopPropagation();toggleCmp(\''+r.ticker+'\',this)">'+(cmp?'&#10003;':'+')+'</span></div><div class="co" title="'+_esc(r.name)+'">'+_esc(r.name)+'</div><div class="tpx">'+(_num(r.price)?CUR+(r.price<10?r.price.toFixed(3):r.price.toFixed(2)):'')+(_num(r.change)?' <span class="'+cc+'">'+(r.change>0?'+':'')+r.change.toFixed(2)+'%</span>':'')+'</div></td>'+
     '<td>'+gbadge(G.g)+'</td>'+
     '<td><span style="font-family:JetBrains Mono;font-weight:800;color:'+gcol(G.g)+'">'+(G.s!=null?G.s:'-')+'</span></td>'+
     '<td style="font-size:10px;color:var(--muted);white-space:nowrap">'+_esc(G.tl||'')+'</td>'+

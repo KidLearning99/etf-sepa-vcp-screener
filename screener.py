@@ -768,6 +768,51 @@ def score_stock(ticker, hist):
 
 
 
+def price_history(hist):
+    """Actual traded prices (not dividend-adjusted) for the price panel: Yahoo's adjusted
+    closes are rebuilt into raw closes by adding each distribution back before its ex-date."""
+    c = hist["Close"].astype(float)
+    d = hist["Dividends"].astype(float).fillna(0) if "Dividends" in hist else pd.Series(0.0, index=c.index)
+    ok = c.notna()
+    c, d = c[ok], d[ok]
+    if len(c) < 2:
+        return None
+    adj = c.values
+    dv = d.values
+    raw = [0.0] * len(adj)
+    raw[-1] = float(adj[-1])
+    M = 1.0
+    for i in range(len(adj) - 1, 0, -1):
+        if dv[i] > 0:
+            prev = adj[i - 1] / M + dv[i]
+            if prev > dv[i]:
+                M *= 1 - dv[i] / prev
+        raw[i - 1] = float(adj[i - 1] / M)
+    s = pd.Series(raw, index=c.index)
+    last, ld = float(s.iloc[-1]), s.index[-1]
+    def at(days):
+        t = ld - pd.Timedelta(days=days)
+        w = s[s.index <= t]
+        if w.empty:
+            return None
+        return [str(w.index[-1].date()), round(float(w.iloc[-1]), 4), round((last / float(w.iloc[-1]) - 1) * 100, 2)]
+    y1 = s[s.index > ld - pd.Timedelta(days=365)]
+    prior = s[s.index.year < ld.year]
+    ys = [str(prior.index[-1].date()), round(float(prior.iloc[-1]), 4), round((last / float(prior.iloc[-1]) - 1) * 100, 2)] if len(prior) else None
+    div1y = float(d[d.index > ld - pd.Timedelta(days=365)].sum())
+    wk = y1.resample("W-FRI").last().dropna()
+    wk = pd.concat([wk[wk.index < ld], pd.Series([last], index=[ld])])
+    return {
+        "last": round(last, 4), "lastDate": str(ld.date()),
+        "prev": round(float(s.iloc[-2]), 4), "chg": round((last / float(s.iloc[-2]) - 1) * 100, 2),
+        "hi52": round(float(y1.max()), 4), "hi52d": str(y1.idxmax().date()),
+        "lo52": round(float(y1.min()), 4), "lo52d": str(y1.idxmin().date()),
+        "ago": {"1 week": at(7), "1 month": at(30), "3 months": at(91), "6 months": at(182), "1 year": at(365), "3 years": at(1095)},
+        "ytd": ys, "div1y": round(div1y, 4),
+        "w": [[str(i.date()), round(float(v), 4)] for i, v in wk.items()],
+    }
+
+
 # ── Metrics from price history (every ETF, every market) ─────────────────────
 def price_metrics(hist):
     c = hist["Close"].astype(float).dropna()
@@ -1126,7 +1171,7 @@ def run_market(m, ratings_ext):
     uni = {"US": universe_us, "AU": universe_au, "IN": universe_in}[m]()
     codes = sorted(uni)
     if TEST_LIMIT:
-        keep = [c for c in ("SPY", "QQQ", "TLT", "GLD", "SLV", "USO", "VYM", "JEPI", "HYG", "SGOV", "GDX", "XLE", "TQQQ", "IBIT", "VAS", "IVV", "NDQ", "VHY", "IHD", "VAF", "AAA", "GOLD", "PMGOLD", "ETPMAG", "QAU", "OOO", "HM1", "SEMI", "AFI", "ARG", "MXT", "WAM", "MFF", "BKI", "PCI", "NIFTYBEES", "GOLDBEES", "SILVERBEES", "BANKBEES", "LIQUIDBEES", "MON100") if c in uni]
+        keep = [c for c in ("SPY", "QQQ", "TLT", "GLD", "SLV", "USO", "VYM", "JEPI", "HYG", "SGOV", "GDX", "XLE", "TQQQ", "IBIT", "VAS", "IVV", "NDQ", "VHY", "IHD", "VAF", "AAA", "GOLD", "PMGOLD", "ETPMAG", "QAU", "OOO", "HM1", "SEMI", "JPEQ", "AFI", "ARG", "MXT", "WAM", "MFF", "BKI", "PCI", "NIFTYBEES", "GOLDBEES", "SILVERBEES", "BANKBEES", "LIQUIDBEES", "MON100") if c in uni]
         codes = keep + [c for c in codes if c not in keep][:TEST_LIMIT]
     ysym = {c: c + cfg["suffix"] for c in codes}
     back = {v: k for k, v in ysym.items()}
@@ -1318,6 +1363,10 @@ def run_market(m, ratings_ext):
         r["ma200prev"] = round(float(c.tail(221).head(200).mean()), 3) if len(c) >= 221 else None
         typ = grading.TYPE_OF_SEGMENT.get(r["etf"]["segment"], "strategy")
         r["dist"] = grading.distributions(h, r["price"], r["etf"]["segment"], typ)
+        try:
+            r["px"] = price_history(h)
+        except Exception:
+            r["px"] = None
         if r["etf"].get("yield") is None and r["dist"].get("ttmYield") is not None:
             r["etf"]["yield"] = r["dist"]["ttmYield"]
         if m == "US" and typ in ("bond", "cash"):

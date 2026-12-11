@@ -16,7 +16,7 @@ import dash_base
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HEAVY = ("tech", "decision", "ohlcv", "ichimoku", "patterns", "analysis", "candleSignals", "revQuarters",
-         "ownGrade", "incomeGrade", "rotation", "risk", "timing", "dist", "quality")
+         "ownGrade", "incomeGrade", "rotation", "risk", "timing", "dist", "quality", "px")
 MELB = ZoneInfo("Australia/Melbourne")
 
 CSS = """
@@ -91,6 +91,13 @@ details.minor>summary{cursor:pointer;padding:10px 12px;font-weight:800;font-size
 .gcard .h{display:flex;justify-content:space-between;align-items:center}.gcard .t{font-family:'JetBrains Mono',monospace;font-weight:800;color:#e8f0fe}
 .gcard .n{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:2px 0 4px}
 .gcard .w{font-size:10px;color:#9fb3cc;line-height:1.45}
+.tpx{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#c9d6e8;margin-top:1px}.tpx .gn{color:#00d084}.tpx .rd{color:#ff4757}.tpx .gy{color:#7d93b2}
+.gcard .px{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:800;margin-bottom:3px}.gcard .px span{font-size:10.5px;margin-left:4px}.gcard .px i{display:block;font-style:normal;font-weight:500;font-size:9.5px;color:var(--muted)}
+.pxh{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}.pxh div{background:#0e1829;border-radius:8px;padding:8px 10px}.pxh span{display:block;font-size:10px;color:#7d93b2}.pxh b{font-family:'JetBrains Mono',monospace;font-size:17px}.pxh em{display:block;font-style:normal;font-size:10px;color:#7d93b2}
+.pxr{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;font-family:'JetBrains Mono',monospace;font-size:11px;color:#7d93b2}.pxr div{position:relative;height:8px;border-radius:4px;background:linear-gradient(90deg,#ff475766,#ff9f4366,#00d08466)}.pxr i{position:absolute;top:-4px;width:4px;height:16px;margin-left:-2px;border-radius:2px;background:#fff}
+.pxs{width:100%;height:170px;margin:10px 0 4px;display:block}
+.pxt{width:100%;border-collapse:collapse;font-size:12px;margin:6px 0 10px}.pxt th{text-align:left;font-size:10px;color:#7d93b2;padding:4px 6px;border-bottom:1px solid #1a2740}.pxt td{padding:5px 6px;border-bottom:1px solid #ffffff08;font-family:'JetBrains Mono',monospace}.pxt td:first-child{font-family:Inter,sans-serif}
+@media(max-width:600px){.pxh{grid-template-columns:1fr 1fr}.pxt td,.pxt th{padding:4px 3px;font-size:11px}}
 .efb.on{border-color:#3b82f6!important;color:#fff!important;background:#3b82f622!important}
 .cmpb{display:inline-block;margin-left:6px;width:16px;height:16px;line-height:14px;text-align:center;border:1px solid #2a3a55;border-radius:4px;font-size:11px;color:#7d93b2;cursor:pointer;vertical-align:middle}
 .cmpb.on{background:#3b82f6;border-color:#3b82f6;color:#fff}
@@ -124,7 +131,13 @@ def _gb(g, big=False):
 def gcard(r, why):
     from html import escape
     return (f'<div class="gcard" onclick="jmp(\'{r["ticker"]}\')"><div class="h"><span class="t">{r["ticker"]}</span>{_gb(r["ownGrade"]["grade"])}</div>'
-            f'<div class="n" title="{escape(r["name"])}">{escape(r["name"])}</div><div class="w">{why}</div></div>')
+            f'<div class="n" title="{escape(r["name"])}">{escape(r["name"])}</div>'
+            f'<div class="px">{_cur(r)}{r["price"]:,.{3 if r["price"] < 10 else 2}f} <span style="color:{"#00d084" if (r.get("change") or 0) >= 0 else "#ff4757"}">{(r.get("change") or 0):+.2f}%</span>'
+            f'<i>52-week {_cur(r)}{(r.get("p52") or [r.get("lo52") or 0, 0])[0]:,.2f} &ndash; {_cur(r)}{(r.get("p52") or [0, r.get("hi52") or 0])[1]:,.2f}</i></div><div class="w">{why}</div></div>')
+
+
+def _cur(r):
+    return {"AU": "$", "US": "$", "IN": "&#8377;"}.get(r.get("market") or (r.get("etf") or {}).get("market"), "$")
 
 
 def grade_sections(data, cfg, label):
@@ -253,6 +266,8 @@ def build(data, market="US", cfg=None, meta=None):
     detail = {}
     for r in rows:
         r["G"] = summary(r)
+        if r.get("px"):
+            r["p52"] = [r["px"]["lo52"], r["px"]["hi52"]]
         hv = {k: r.pop(k) for k in HEAVY if k in r}
         e = r.get("etf") or {}
         for k in ("holdings", "sectors", "assetMix"):
