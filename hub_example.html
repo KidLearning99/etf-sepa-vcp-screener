@@ -1,0 +1,223 @@
+<h2 id="example">&#x1F9ED; Buy, hold 6 months, sell: how an ETF trade really works</h2>
+<p class="sub">From the day you buy to the day the cash is back in your account: what happens, where the payouts come from, how to work out your real profit, and when to hold or sell. Australian rules and tax are used because the examples are ASX funds. General information, not financial or tax advice.</p>
+<details class="g" open><summary>1. Day by day, with simple round numbers</summary><div class="gb">
+<p>A made-up ASX 200 index fund ("OZ200") so every dollar is easy to follow. The real funds below use live prices.</p>
+<div class="ex">
+<div class="exk">
+  <div><span>ETF</span><b>"OZ200" &middot; ASX 200 index fund</b></div>
+  <div><span>Fee (MER)</span><b>0.07% a year</b></div>
+  <div><span>Pays</span><b>quarterly</b></div>
+  <div><span>You buy</span><b>100 units</b></div>
+  <div><span>Brokerage</span><b>$10 each way</b></div>
+  <div><span>Your tax rate</span><b>32% (30% + 2% Medicare)</b></div>
+</div>
+
+<div class="tl">
+<div class="tli"><i>Day 0</i><div><b>10 February - you buy.</b> The screen shows a bid of $99.95 and an ask of $100.05 (a 0.10% spread). A market buy fills at the ask: 100 &times; $100.05 = $10,005, plus $10 brokerage = <b>$10,015</b>. That $10,015 is your <b>cost base</b> for tax. Settlement (when cash and units actually change hands) is two business days later, but you are the owner from the trade date for distribution purposes.</div></div>
+<div class="tli"><i>Every day</i><div><b>The fee is taken quietly.</b> 0.07% a year comes out of the fund&#39;s assets a little each day, so it is already inside the price you see. Over 6 months on about $10,000 it costs roughly <b>$3.50</b>. You never get a bill.</div></div>
+<div class="tli"><i>Mid-March</i><div><b>The issuer announces the March distribution:</b> 90 cents a unit, ex-date 1 April, record date 2 April, payment around 17 April. It may say part is <b>franked</b> (company tax already paid) - say 80%.</div></div>
+<div class="tli"><i>31 March</i><div><b>Last day to buy and still get it.</b> You must own units at the close of the day <i>before</i> the ex-date. You bought in February, so you qualify.</div></div>
+<div class="tli"><i>1 April</i><div><b>Ex-distribution date.</b> The price opens about 90 cents lower than it would otherwise be, because $0.90 a unit is leaving the fund to be paid out. Your holding looks $90 smaller - but that $90 is now owed to you. Nothing has been lost. Anyone buying from today will not get this payment.</div></div>
+<div class="tli"><i>17 April</i><div><b>Payment day: $90 arrives</b> (100 &times; $0.90) in your bank account. If you had joined the reinvestment plan (DRP) you would instead get about 0.9 new units at the reinvestment price - same tax treatment, no brokerage.</div></div>
+<div class="tli"><i>1 July</i><div><b>June ex-date: $1.20 a unit.</b> Bigger than usual because it includes <b>capital gains</b> the fund realised during the year (ASX funds often pay these in June). Price drops about $1.20 on the day. <b>$120</b> is paid around 17 July.</div></div>
+<div class="tli"><i>10 August</i><div><b>6 months - you sell.</b> Bid $103.95, ask $104.05. A market sell fills at the bid: 100 &times; $103.95 = $10,395, minus $10 brokerage = <b>$10,385</b> received (cash settles two business days later).</div></div>
+<div class="tli"><i>July-September</i><div><b>Tax statement arrives.</b> For the financial year that ended 30 June, the fund sends an AMIT annual tax statement: how much of the $90 was franked dividends, the franking credits attached, any foreign income, capital-gain amounts and any &quot;tax-deferred&quot; amount (which lowers your cost base). The July payment of $120 belongs to the <i>next</i> financial year&#39;s statement because the fund earned it before 30 June - the statement tells you which year each amount counts in.</div></div>
+</div>
+
+<div class="calc-steps">
+<div class="cs"><b>1. Price gain</b><span>$10,385 received &minus; $10,015 paid</span><em>= $370</em></div>
+<div class="cs"><b>2. Distributions</b><span>$90 + $120</span><em>= $210</em></div>
+<div class="cs"><b>3. Profit before tax</b><span>$370 + $210</span><em>= $580 (5.8% in 6 months)</em></div>
+<div class="cs"><b>4. Franking credit</b><span>80% of $90 franked: $72 &times; 30/70</span><em>= $30.86</em></div>
+<div class="cs"><b>5. Taxable amount</b><span>$370 gain (no discount - held under 12 months) + $210 + $30.86 credit</span><em>= $610.86</em></div>
+<div class="cs"><b>6. Tax</b><span>$610.86 &times; 32% = $195.48, minus the $30.86 credit</span><em>= $164.62</em></div>
+<div class="cs tot"><b>7. Net profit after tax</b><span>$580 &minus; $164.62</span><em>= $415.38 (4.1% in 6 months)</em></div>
+</div>
+<p class="sub">What the trip cost you along the way: brokerage $20, spread about $10 (half the spread each way), fee about $3.50 - roughly <b>$34 out of $580</b>. <b>If you had held for more than 12 months</b>, only half the $370 capital gain would be taxed (the 50% CGT discount), saving about $59 here - which is why people close to the 12-month mark often wait. Selling at a loss can offset other capital gains.</p>
+</div>
+
+</div></details>
+<!--REAL-->
+<h3 class="h3">&#x1F9EE; Your own numbers</h3>
+<div class="calc" id="calc">
+  <label>Units<input id="c_u" type="number" value="100"></label>
+  <label>Buy price<input id="c_b" type="number" step="0.01" value="100.05"></label>
+  <label>Sell price<input id="c_s" type="number" step="0.01" value="103.95"></label>
+  <label>Brokerage each way ($)<input id="c_k" type="number" step="0.5" value="10"></label>
+  <label>Distributions received per unit<input id="c_d" type="number" step="0.01" value="2.10"></label>
+  <label>Franked portion of distributions (%)<input id="c_f" type="number" step="0.01" value="34.29"></label>
+  <label>Your tax rate (%)<input id="c_t" type="number" value="32"></label>
+  <label>Months held<input id="c_m" type="number" value="6"></label>
+  <div class="cout" id="c_out"></div>
+</div>
+<p class="sub">Franked portion: the share of all distributions that carried franking (in the example, $72 of $210 = 34.29%). Uses a 30% company tax rate for franking credits; the 50% CGT discount applies when held more than 12 months and the result is a gain. Ignores cost-base adjustments from the tax statement and assumes the units are held personally (super funds and companies are taxed differently).</p>
+
+<h3 class="h3">&#x1F4DA; The questions everyone asks</h3>
+
+<details class="g"><summary>&#x1F4B8; Where do the payments come from? Dividends, or does the ETF have its own way?</summary><div class="gb">
+<p><b>An ETF makes no profit of its own.</b> It is a trust that owns other things and passes their income through to you, so the payout is whatever those holdings earned, less the fee.</p>
+<ul>
+<li><b>Dividends</b> from the shares it holds (VHY, VAS, IVV). Most of the payout for share funds.</li>
+<li><b>Interest</b> from bonds or cash (VAF, AAA, bond and cash ETFs).</li>
+<li><b>Realised capital gains</b>, when the fund sells holdings at a profit: index changes, rebalancing, or selling to pay investors who leave. These are usually paid once a year in the June distribution, and they are why some June payouts are huge (SEMI above).</li>
+<li><b>Option premium</b> in covered-call and "premium income" funds. The fund sells away some upside to fund a high payout.</li>
+<li><b>Foreign income</b> from overseas holdings, often after foreign tax was withheld (you may claim a foreign tax offset).</li>
+<li><b>Securities lending fees</b>: a small amount from lending holdings to short sellers.</li>
+<li><b>Return of capital</b>: part of your own money handed back. It is shown as "tax-deferred" on the tax statement and lowers your cost base.</li>
+</ul>
+<h4>How it flows</h4>
+<p>Income builds up inside the fund during the quarter, so the unit price slowly rises with it. On the ex-date that cash is taken out of the price and paid to whoever owned units the day before. Australian ETF trusts pay out all their net income every year; otherwise the trust itself would be taxed. That is why payouts vary from period to period: they are whatever came in.</p>
+<h4>LICs pay differently</h4>
+<p>A listed investment company (HM1, AFI, ARG, WAM) is a company, not a trust. It pays tax itself, keeps profits in reserves, and its board <i>chooses</i> the dividend. LICs can therefore smooth payouts and attach franking from the tax they paid. They can also cut the dividend when the reserves run out, as WAM-style yield traps show.</p>
+<h4>Funds that pay nothing</h4>
+<p>Gold and silver ETFs (GOLD, PMGOLD, QAU, GLD) own metal that earns no income, so the whole return comes from the price. Many Indian ETFs also reinvest income instead of paying it out.</p>
+</div></details>
+
+<details class="g"><summary>&#x1F4C8; Every way you can make (or lose) money: the scenarios</summary><div class="gb">
+<p><b>Total return = price change + distributions + franking credits &minus; costs &minus; tax.</b> Each row is a different mix:</p>
+<div class="mapwrap"><table class="sc">
+<tr><th>Scenario</th><th>What happens</th><th>Result</th></tr>
+<tr><td>Price up, payouts received</td><td>Both parts of return work.</td><td>&#x2705; Best case; capital gain + income.</td></tr>
+<tr><td>Price flat, payouts received</td><td>Income funds (VHY, HM1, bond ETFs) earn mainly through payouts.</td><td>&#x2705; Profit = distributions (+ franking).</td></tr>
+<tr><td>Price down a little, big payouts</td><td>The payouts cover the fall.</td><td>&#x2705; Small profit, but the payouts are taxed as income.</td></tr>
+<tr><td>Price down a lot</td><td>Distributions cannot rescue a falling price.</td><td>&#x274C; Loss, and you may still owe tax on the payout.</td></tr>
+<tr><td>Bought just before a big June payout</td><td>Your own money comes back as taxable income and the price drops by the same amount.</td><td>&#x26A0; Same wealth, earlier tax bill.</td></tr>
+<tr><td>Gold / silver / no-yield fund rises</td><td>All return is price.</td><td>&#x2705; Capital gain only; can get the 50% discount after 12 months.</td></tr>
+<tr><td>Australian dollar falls, unhedged overseas ETF</td><td>Overseas assets are worth more in AUD.</td><td>&#x2705; Extra gain (and the reverse if the AUD rises).</td></tr>
+<tr><td>LIC discount to NTA narrows</td><td>Price catches up to asset value.</td><td>&#x2705; Extra gain beyond the portfolio's own return.</td></tr>
+<tr><td>LIC discount widens</td><td>Investors sour on the manager.</td><td>&#x274C; Loss even if the portfolio did fine.</td></tr>
+<tr><td>Short sale / inverse ETF, market falls</td><td>You profit from the drop.</td><td>&#x2705; Gain, but costly and risky (see below).</td></tr>
+<tr><td>Held more than 12 months</td><td>The 50% CGT discount applies to the gain on sale.</td><td>&#x2705; Less tax on the same profit.</td></tr>
+<tr><td>Reinvest distributions (DRP)</td><td>Payouts buy more units, which then earn payouts.</td><td>&#x2705; Compounding over years (still taxed each year).</td></tr>
+<tr><td>Trade often</td><td>Spread and brokerage on every trade, plus no CGT discount.</td><td>&#x274C; Costs and tax eat small gains.</td></tr>
+</table></div>
+</div></details>
+
+<details class="g"><summary>&#x1F6AA; What happens when I sell?</summary><div class="gb">
+<ol>
+<li><b>You place a sell order.</b> A market order sells at the best bid; a limit order sets the lowest price you will accept.</li>
+<li><b>It matches</b> against buyers, usually an ETF market maker. The trade date is when the sale legally happens, and the date that counts for tax.</li>
+<li><b>Settlement, two business days later (T+2):</b> the units leave your holding and the cash lands in your account.</li>
+<li><b>Distributions:</b> if you sell <i>on or after</i> the ex-date, you still get that distribution. Sell before the ex-date and the buyer gets it. The price already reflects this, so timing a sale around the ex-date changes how your return is taxed (income vs capital), not how much you have.</li>
+<li><b>A capital gains event happens on the trade date.</b> Gain = sale proceeds (after brokerage) &minus; cost base (price + brokerage, adjusted by any tax-deferred amounts on your tax statements). Held 12+ months (counted trade date to trade date) &rarr; only half the gain is taxed for individuals.</li>
+<li><b>A loss</b> offsets other capital gains this year, or is carried forward indefinitely. It cannot reduce salary tax.</li>
+<li><b>Selling only some units?</b> You choose which parcels to sell (keep records). Selling older parcels first can get the discount.</li>
+<li><b>Wash sales:</b> selling at a loss and buying straight back just to claim the loss can be disallowed by the ATO.</li>
+<li><b>Later:</b> you still receive the tax statement for the year you held the fund, so keep it for your return.</li>
+</ol>
+</div></details>
+
+<details class="g"><summary>&#x1F6AB; What not to do</summary><div class="gb">
+<ul>
+<li><b>Don't "buy the distribution".</b> Buying just before a large payout (especially June) only turns your own money into taxable income. SEMI above shows it.</li>
+<li><b>Don't chase the highest yield.</b> A 10&ndash;16% yield usually means falling prices, payouts from capital, or a coming cut. Check the Income grade and the "yield trap" flag.</li>
+<li><b>Don't use market orders at the open, near the close, or in thin funds.</b> You can pay far more than fair value.</li>
+<li><b>Don't buy tiny or illiquid funds</b> (grade D/F, under $10M, wide spreads). They are hard to sell and more likely to close.</li>
+<li><b>Don't hold leveraged or inverse ETFs long term.</b> They reset daily and lose value in choppy markets even if the index ends flat.</li>
+<li><b>Don't sell a winner just before 12 months</b> unless you have a real reason. Waiting can halve the tax on the gain.</li>
+<li><b>Don't overtrade.</b> Each round trip costs spread + brokerage, and short holds get no tax discount.</li>
+<li><b>Don't panic-sell in a crash</b> a broad index fund you meant to hold for years. Decide your exit rules before you buy.</li>
+<li><b>Don't pile into one hot sector or theme</b> after it has already run. Sector funds can halve (SEMI fell sharply over these 6 months).</li>
+<li><b>Don't buy a LIC at a big premium to NTA.</b> You pay more than the assets are worth.</li>
+<li><b>Don't ignore currency</b> on overseas funds, or fees on short-term trades.</li>
+<li><b>Don't lose your records:</b> buy and sell contract notes and annual tax statements.</li>
+</ul>
+</div></details>
+
+<details class="g"><summary>&#x2194; The bid/ask spread: what it costs and how to keep it small</summary><div class="gb">
+<p><b>The bid</b> is the highest price someone will pay; <b>the ask</b> is the lowest price someone will sell for. Buy at the ask and sell at the bid, and you lose the gap: the spread. For ETFs, a <b>market maker</b> quotes both sides close to the fund's real value (the iNAV, published during the day) and earns that gap.</p>
+<h4>What it costs</h4>
+<p>Round-trip cost &asymp; spread % + (2 &times; brokerage &divide; trade size). For example, $5,000 in a fund with a 0.30% spread and $10 brokerage each way: $15 + $20 = <b>$35, or 0.7%</b>. That is small against a 6-month hold that gains 10%, but it wipes out a trade looking for 1%. Big funds like IVV or VAS often have spreads of 0.02&ndash;0.05%; small or niche ones 0.3&ndash;1%+.</p>
+<h4>How to keep it small</h4>
+<ul>
+<li><b>Use limit orders, always.</b> Set your price at or between the bid and ask, never "at market".</li>
+<li><b>Avoid the first 15 minutes after the open</b> (ASX opens in stages from 10:00 am Sydney time; market makers quote tightly from about 10:15) <b>and the last minutes / closing auction after 4:00 pm.</b></li>
+<li><b>Trade when the underlying market is open.</b> Australian-share funds are priced best in ASX hours. Funds holding US or Asian shares are priced from futures while those markets are shut, so their spreads are wider. Avoid trading them in volatile moments.</li>
+<li><b>Pick liquid funds</b>: the Tradability score and the spread column on each market page show this.</li>
+<li><b>Be patient:</b> putting your buy order at the bid (or a cent above) can save the spread if someone sells to you.</li>
+<li><b>Split large orders</b> if they exceed the volume shown at the best price (the market depth).</li>
+<li><b>Check the price against the iNAV</b> on the issuer's website, and don't pay well above it.</li>
+<li><b>LICs have no market maker</b>, so their spreads depend on other investors. Limit orders matter even more.</li>
+<li><b>Trade less often.</b> The cheapest spread is the one you don't pay.</li>
+</ul>
+</div></details>
+
+<details class="g"><summary>&#x1F4B9; How people make money trading ETFs (and the honest odds)</summary><div class="gb">
+<p>Long-term investors earn the market's return by holding and reinvesting. Traders try to beat that by being in the right fund at the right time. Most active traders end up doing worse than buy-and-hold once costs and tax are counted, so treat trading as a small, rules-based part of your money.</p>
+<h4>Common rules-based approaches</h4>
+<ul>
+<li><b>Trend following:</b> own a fund only while it is above a rising 200-day average, and step aside when it falls below. This site's <i>Buy timing</i> grade is built on this idea.</li>
+<li><b>Momentum rotation:</b> once a month, own the 2&ndash;5 segments with the strongest 6&ndash;12-month momentum and swap out the laggards. This is the <i>Rotation</i> score.</li>
+<li><b>Buy pullbacks in uptrends:</b> buy a strong fund after a normal dip (the "pullback" reading) rather than after a big run.</li>
+<li><b>Rebalancing:</b> keep fixed weights (e.g. 70% shares, 20% bonds, 10% gold) and trim whatever has grown. This sells high and buys low mechanically.</li>
+<li><b>LIC discount capture:</b> buy quality LICs at unusually wide discounts to NTA and sell when the gap closes.</li>
+<li><b>The Minervini setup</b> (the "minor strategy" on each fund report): trade only leading funds breaking out of tight bases.</li>
+</ul>
+<h4>Rules that keep you in the game</h4>
+<ul>
+<li><b>Size by risk:</b> risk at most ~1% of your money per trade. With $20,000, a buy at $50 and a stop at $46 risks $4 a unit, so $200 &divide; $4 = 50 units ($2,500).</li>
+<li><b>Set the exit before you buy</b> (a stop level, or a trend rule) and follow it.</li>
+<li><b>Only trade liquid, decently graded funds</b> so costs stay small.</li>
+<li><b>Keep a journal:</b> why you entered, why you exited, and the result after costs.</li>
+<li><b>Count tax:</b> trades held under 12 months get no CGT discount, so a trader needs a bigger gross gain to match a holder.</li>
+</ul>
+</div></details>
+
+<details class="g"><summary>&#x1F4C9; Short selling ETFs (betting on a fall)</summary><div class="gb">
+<p><b>Short selling</b> means borrowing units you don't own, selling them, and buying them back later, hopefully cheaper, to return them. You profit if the price falls.</p>
+<h4>Worked example</h4>
+<ul>
+<li>Borrow and sell 100 units at $100 = $10,000 received (held as collateral).</li>
+<li>3 months later, buy 100 back at $90 = $9,000. Gross gain <b>$1,000</b>.</li>
+<li>Minus borrow fee (say 1% a year &times; $10,000 &times; 3/12 = $25), minus the $0.90 distribution you must pay the lender ($90; a short seller <i>pays</i> distributions, never receives them), minus $20 brokerage = <b>$865 profit</b>.</li>
+<li>If instead the price rises to $120, you lose $2,000 plus costs. A rise has no ceiling, so <b>losses are unlimited</b>, and the broker can demand more margin or close you out at the worst moment.</li>
+</ul>
+<h4>How you can actually do it</h4>
+<ul>
+<li><b>Australia:</b> most retail brokers don't allow short selling ASX shares or ETFs. Some international brokers do, with a margin account, if the units can be borrowed.</li>
+<li><b>Inverse ETFs</b> are the simple alternative: they rise when the market falls. Examples are BBOZ and BBUS on the ASX (geared, roughly 2&ndash;2.75&times; the opposite move) and SH or PSQ (&minus;1&times;) and SQQQ (&minus;3&times;) in the US. No borrowing, no margin calls, and the most you can lose is what you put in.</li>
+<li><b>US-listed ETFs</b> can be shorted through a margin account with brokers that offer US shares, subject to borrow availability.</li>
+<li><b>India:</b> retail short sales in the cash market must be bought back the same day; overnight bearish bets are usually made with Nifty futures or options, not ETFs.</li>
+<li><b>CFDs</b> let you go short with leverage. ASIC has found most retail CFD traders lose money.</li>
+</ul>
+<h4>The inverse-ETF trap: daily reset</h4>
+<p>Inverse and leveraged ETFs hit their target for <b>one day</b> only. Suppose the index rises 10% then falls 10%: it ends down 1%. A &minus;1&times; fund falls 10% then rises 10%, also &minus;1%. A &minus;2&times; fund falls 20% then rises 20%, ending <b>&minus;4%</b>. In choppy markets these funds bleed value even when you guessed the direction right. They are for days or weeks, not years, which is why this site grades them F.</p>
+</div></details>
+
+<details class="g"><summary>&#x2696; Hold or sell? A simple decision routine</summary><div class="gb">
+<div class="dec">
+<div><b>1. Is it still doing the job you bought it for?</b> A core index fund for 20 years is judged differently from a 3-month sector trade. If the reason has gone, that is a sell reason on its own.</div>
+<div><b>2. Has the fund itself changed?</b> Check its grade on this site. A fall of a full letter, a fee rise, big outflows or a closure warning (Risk: High) is a reason to switch to a better fund tracking the same thing.</div>
+<div><b>3. What is the trend saying?</b> Long-term holders often keep holding while the price is above a rising 200-day average (Buy timing: Accumulate / Buy zone) and become cautious when it turns to <i>Avoid - downtrend</i>. Traders use a fixed rule decided at purchase, e.g. sell if it closes 8% below the buy price or below the 200-day average.</div>
+<div><b>4. Is it now too big a slice?</b> If one fund has grown past your target share of the portfolio, trimming back to target (rebalancing) locks in some gains without guessing the future.</div>
+<div><b>5. What will selling cost?</b> Brokerage, spread and tax. If you are near 12 months, the 50% CGT discount may be worth more than the move you are worried about. A distribution due in a few days changes how the return arrives (income vs capital), not how much.</div>
+<div><b>6. Is there something clearly better?</b> Same exposure for a lower fee, a bigger and more liquid fund, or a better-graded alternative (use Compare on any market page).</div>
+<div class="decx"><b>Hold</b> when the job, the fund and the trend are all still fine. <b>Trim</b> when it has simply grown too big. <b>Sell or switch</b> when the job has changed, the fund has deteriorated, or your pre-set exit rule is hit - not because of a headline or a single bad week.</div>
+</div>
+
+</div></details>
+<script>
+(function(){
+  function v(id){var x=parseFloat(document.getElementById(id).value);return isFinite(x)?x:0;}
+  function m(x){return (x<0?'-$':'$')+Math.abs(x).toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});}
+  function calc(){
+    var u=v('c_u'),b=v('c_b'),s=v('c_s'),k=v('c_k'),d=v('c_d'),f=v('c_f')/100,t=v('c_t')/100,mo=v('c_m');
+    var cost=u*b+k,proc=u*s-k,gain=proc-cost,dist=u*d,pre=gain+dist;
+    var fc=dist*f*30/70;
+    var taxGain=gain>0&&mo>12?gain*0.5:gain;
+    var taxable=taxGain+dist+fc,tax=Math.max(taxable*t-fc,-fc);
+    if(taxable<0)tax=-fc;
+    var net=pre-tax;
+    var ret=cost>0?net/cost*100:0,ann=mo>0&&cost>0?(Math.pow(1+net/cost,12/mo)-1)*100:0;
+    document.getElementById('c_out').innerHTML=
+      '<div><span>Cost base</span><b>'+m(cost)+'</b></div><div><span>Sale proceeds</span><b>'+m(proc)+'</b></div>'+
+      '<div><span>Price gain</span><b>'+m(gain)+'</b></div><div><span>Distributions</span><b>'+m(dist)+'</b></div>'+
+      '<div><span>Profit before tax</span><b>'+m(pre)+'</b></div><div><span>Franking credits</span><b>'+m(fc)+'</b></div>'+
+      '<div><span>Tax'+(gain>0&&mo>12?' (50% CGT discount applied)':'')+'</span><b>'+m(tax)+'</b></div>'+
+      '<div class="big"><span>Net profit after tax</span><b>'+m(net)+'</b></div>'+
+      '<div><span>Return on cost</span><b>'+ret.toFixed(2)+'%</b></div><div><span>Annualised</span><b>'+(isFinite(ann)?ann.toFixed(1)+'%':'-')+'</b></div>';
+  }
+  document.querySelectorAll('#calc input').forEach(function(i){i.addEventListener('input',calc);});
+  calc();
+})();
+</script>

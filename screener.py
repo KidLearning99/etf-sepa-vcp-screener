@@ -1126,7 +1126,7 @@ def run_market(m, ratings_ext):
     uni = {"US": universe_us, "AU": universe_au, "IN": universe_in}[m]()
     codes = sorted(uni)
     if TEST_LIMIT:
-        keep = [c for c in ("SPY", "QQQ", "TLT", "GLD", "SLV", "USO", "VYM", "JEPI", "HYG", "SGOV", "GDX", "XLE", "TQQQ", "IBIT", "VAS", "IVV", "NDQ", "VHY", "IHD", "VAF", "AAA", "GOLD", "PMGOLD", "ETPMAG", "QAU", "OOO", "HM1", "AFI", "ARG", "MXT", "WAM", "MFF", "BKI", "PCI", "NIFTYBEES", "GOLDBEES", "SILVERBEES", "BANKBEES", "LIQUIDBEES", "MON100") if c in uni]
+        keep = [c for c in ("SPY", "QQQ", "TLT", "GLD", "SLV", "USO", "VYM", "JEPI", "HYG", "SGOV", "GDX", "XLE", "TQQQ", "IBIT", "VAS", "IVV", "NDQ", "VHY", "IHD", "VAF", "AAA", "GOLD", "PMGOLD", "ETPMAG", "QAU", "OOO", "HM1", "SEMI", "AFI", "ARG", "MXT", "WAM", "MFF", "BKI", "PCI", "NIFTYBEES", "GOLDBEES", "SILVERBEES", "BANKBEES", "LIQUIDBEES", "MON100") if c in uni]
         codes = keep + [c for c in codes if c not in keep][:TEST_LIMIT]
     ysym = {c: c + cfg["suffix"] for c in codes}
     back = {v: k for k, v in ysym.items()}
@@ -1392,6 +1392,98 @@ def finish_text(r, cfg):
 
 META = {}
 
+# Live worked examples for the home page: "invest $10,000 six months ago, sell at the last close".
+# Franking and capital-gain shares are stated assumptions shown on the page (the real split is on
+# each fund's tax statement).
+EXAMPLES = [
+    ("AU", "VHY", {"franked": 0.7, "cg": 0.0, "why": "Australian high-dividend shares - payouts are mostly franked company dividends"}),
+    ("AU", "SEMI", {"franked": 0.0, "cg": 1.0, "why": "global semiconductor shares - no franking; its large July payout was mainly realised capital gains"}),
+    ("AU", "HM1", {"franked": 1.0, "cg": 0.0, "why": "a listed investment company - dividends are normally fully franked"}),
+]
+
+
+def build_examples(results, invest=10_000.0, brokerage=10.0, tax_rate=0.32):
+    out = []
+    want = [(m, t, a) for m, t, a in EXAMPLES if m in results]
+    if not want:
+        return out
+    try:
+        raw = yf.download([t + MARKETS[m]["suffix"] for m, t, a in want], period="9mo", interval="1d",
+                          actions=True, auto_adjust=False, group_by="ticker", progress=False)
+    except Exception as e:
+        print(f"Examples: download failed: {e}")
+        return out
+    for m, t, a in want:
+        try:
+            df = raw[t + MARKETS[m]["suffix"]].dropna(subset=["Close"])
+            row = next((r for r in results[m][0] if r["ticker"] == t), None)
+            if df.empty or row is None:
+                continue
+            start = df.index[-1] - pd.Timedelta(days=182)
+            bd = df[df.index >= start].index[0]
+            sp = (row["etf"].get("spread") or 0.10) / 100
+            buy_mid, sell_mid = float(df.loc[bd, "Close"]), float(df["Close"].iloc[-1])
+            ask, bid = buy_mid * (1 + sp / 2), sell_mid * (1 - sp / 2)
+            units = int((invest - brokerage) // ask)
+            cost = units * ask + brokerage
+            proceeds = units * bid - brokerage
+            pays = []
+            dv = df["Dividends"][(df["Dividends"] > 0) & (df.index > bd)]
+            for d, amt in dv.items():
+                i = df.index.get_loc(d)
+                pays.append({"ex": str(d.date()), "amt": round(float(amt), 4), "prev": round(float(df["Close"].iloc[i - 1]), 3),
+                             "exOpen": round(float(df["Open"].iloc[i]), 3), "exClose": round(float(df["Close"].iloc[i]), 3),
+                             "paid": str((d + pd.Timedelta(days=16)).date()), "cash": round(units * float(amt), 2)})
+            def fy(d):                                   # Australian financial year ending 30 June
+                d = pd.Timestamp(d)
+                return d.year if d.month <= 6 else d.year + 1
+            years = {}
+            for p in pays:
+                y = fy(pd.Timestamp(p["ex"]) - pd.Timedelta(days=10))   # early-July ex-dates belong to June
+                p["fy"] = y
+                b_ = years.setdefault(y, {"income": 0.0, "fc": 0.0, "cap": 0.0, "dist": 0.0})
+                cg = p["cash"] * a["cg"]
+                b_["dist"] += p["cash"]; b_["cap"] += cg; b_["income"] += p["cash"] - cg
+                b_["fc"] += p["cash"] * a["franked"] * 30 / 70
+            gain = proceeds - cost
+            sy = fy(df.index[-1])
+            years.setdefault(sy, {"income": 0.0, "fc": 0.0, "cap": 0.0, "dist": 0.0})["cap"] += gain
+            carry, tax, fyrows = 0.0, 0.0, []
+            for y in sorted(years):
+                b_ = years[y]
+                net = b_["cap"]
+                if net < 0:
+                    carry += -net; capt = 0.0
+                else:
+                    capt = max(net - carry, 0.0); carry = max(carry - net, 0.0)
+                taxable = b_["income"] + b_["fc"] + capt
+                t_ = taxable * tax_rate - b_["fc"]
+                tax += t_
+                fyrows.append({"fy": y, "dist": round(b_["dist"], 2), "income": round(b_["income"], 2),
+                               "fc": round(b_["fc"], 2), "cap": round(b_["cap"], 2), "capTaxed": round(capt, 2),
+                               "sale": y == sy, "taxable": round(taxable, 2), "tax": round(t_, 2)})
+            dist = sum(p["cash"] for p in pays)
+            mer = row["etf"].get("expense") or 0
+            out.append({
+                "market": m, "ticker": t, "name": row["name"], "grade": (row.get("ownGrade") or {}).get("grade"),
+                "incomeGrade": (row.get("incomeGrade") or {}).get("grade"),
+                "segment": row["etf"].get("segment"), "assume": a, "units": units, "buyDate": str(bd.date()),
+                "sellDate": str(df.index[-1].date()), "buyMid": round(buy_mid, 3), "ask": round(ask, 3),
+                "sellMid": round(sell_mid, 3), "bid": round(bid, 3), "spread": round(sp * 100, 3),
+                "brokerage": brokerage, "cost": round(cost, 2), "proceeds": round(proceeds, 2), "gain": round(gain, 2),
+                "pays": pays, "dist": round(dist, 2), "frankCredit": round(sum(r["fc"] for r in fyrows), 2),
+                "fyrows": fyrows, "carry": round(carry, 2), "tax": round(tax, 2), "taxRate": tax_rate,
+                "pre": round(gain + dist, 2), "net": round(gain + dist - tax, 2),
+                "mer": mer, "ntaDisc": row["etf"].get("ntaDisc"), "isLiv": row["etf"].get("isLiv", False),
+                "spreadCost": round(units * (ask - buy_mid) + units * (sell_mid - bid), 2),
+                "feeCost": round(mer / 100 * (cost + proceeds) / 2 * 0.5, 2),
+            })
+        except Exception as e:
+            print(f"Example {t} failed: {type(e).__name__}: {e}")
+    print(f"Examples built: {[x['ticker'] for x in out]}")
+    return out
+
+
 if __name__ == "__main__":
     import sys, traceback
     print(f"SEPA+VCP ETF Screener - {datetime.now(MELBOURNE):%d %b %Y %H:%M} Melbourne")
@@ -1440,7 +1532,12 @@ if __name__ == "__main__":
             traceback.print_exc()
             failed.append(m)
     try:
-        html = build_hub.build(results, MARKETS, failed=failed)
+        examples = build_examples(results)
+    except Exception:
+        traceback.print_exc()
+        examples = []
+    try:
+        html = build_hub.build(results, MARKETS, failed=failed, examples=examples)
     except Exception:
         traceback.print_exc()        # never let the hub block the market pages from publishing
         html = ("<!DOCTYPE html><html><body style='background:#060b14;color:#e8f0fe;font-family:sans-serif;padding:30px'>"

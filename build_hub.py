@@ -121,7 +121,81 @@ GUIDE = [
 ]
 
 
-def build(results, markets, failed=None):
+def _money(x):
+    if x is None:
+        return "-"
+    return ("-$" if x < 0 else "$") + f"{abs(x):,.2f}"
+
+
+def _d(s):
+    try:
+        return datetime.strptime(s, "%Y-%m-%d").strftime("%d %b %Y").lstrip("0")
+    except Exception:
+        return s or "-"
+
+
+def _lesson(e):
+    t = e["ticker"]
+    pays = e["pays"]
+    big = max(pays, key=lambda p: p["amt"]) if pays else None
+    out = []
+    if e["gain"] < 0 and e["dist"] > 0 and any(r["tax"] > 0 and not r["sale"] for r in e["fyrows"]):
+        out.append(f"You <b>lost money overall</b> but still owe tax on the distribution: it was paid for the year to 30 June, while the loss on selling lands in the next financial year. The {_money(e['carry'])} capital loss is carried forward and can only reduce <i>future</i> capital gains - never your salary. This is the classic trap of <b>buying just before a large June distribution</b>.")
+    elif e["gain"] < 0 and e["pre"] >= 0:
+        out.append("The price went down, but the distributions more than covered it - income is part of total return.")
+    elif e["gain"] < 0:
+        out.append("The price fell by more than the distributions paid - a loss. Distributions never make up for a falling price on their own.")
+    else:
+        out.append("Both parts of total return worked: the price rose and distributions were paid on top.")
+    if big and big["prev"] and big["amt"] / big["prev"] > 0.03:
+        out.append(f"On the {_d(big['ex'])} ex-date the price fell from ${big['prev']:.2f} to ${big['exClose']:.2f} as ${big['amt']:.2f} a unit left the fund - the payout was not extra money, it came out of the unit price.")
+    if e["frankCredit"] > 0:
+        out.append(f"Franking credits ({_money(e['frankCredit'])}) are tax the companies already paid. At a 32% rate they cut your tax; at a lower rate the excess is refunded in cash.")
+    if e.get("isLiv") and e.get("ntaDisc") is not None:
+        out.append(f"As a listed investment company it trades {'below' if e['ntaDisc'] < 0 else 'above'} the value of its assets (NTA) by {abs(e['ntaDisc']):.1f}%. That gap can widen or narrow while you hold it - an extra source of profit or loss an ETF does not have.")
+    if t == "VHY":
+        out.append("High-yield share ETFs pay most of their return as franked income, so after-tax results depend heavily on your tax rate.")
+    return "".join(f"<li>{x}</li>" for x in out)
+
+
+def examples_html(examples):
+    if not examples:
+        return ""
+    cards = []
+    for e in examples:
+        a = e["assume"]
+        tl = [f'<div class="tli"><i>{_d(e["buyDate"])}</i><div><b>Buy {e["units"]} units.</b> Closing price ${e["buyMid"]:.2f}; you pay the ask, about ${e["ask"]:.3f} (spread {e["spread"]:.2f}%), plus ${e["brokerage"]:.0f} brokerage = <b>{_money(e["cost"])}</b> cost base.</div></div>']
+        for p in e["pays"]:
+            drop = p["prev"] - p["exClose"]
+            tl.append(f'<div class="tli"><i>{_d(p["ex"])}</i><div><b>Ex-date: ${p["amt"]:.4f} a unit.</b> Price went from ${p["prev"]:.2f} (day before) to ${p["exClose"]:.2f} (close) - a ${drop:.2f} move of which ${p["amt"]:.2f} is the payout leaving the fund. You receive <b>{_money(p["cash"])}</b> about two weeks later (~{_d(p["paid"])}). Counts in the tax year ending 30 June {p["fy"]}.</div></div>')
+        tl.append(f'<div class="tli"><i>{_d(e["sellDate"])}</i><div><b>Sell {e["units"]} units.</b> Closing price ${e["sellMid"]:.2f}; you get the bid, about ${e["bid"]:.3f}, minus ${e["brokerage"]:.0f} brokerage = <b>{_money(e["proceeds"])}</b>. Cash arrives two business days later.</div></div>')
+        fy = "".join(
+            f'<tr><td>FY ending 30 Jun {r["fy"]}</td><td>{_money(r["dist"])}</td><td>{_money(r["fc"])}</td>'
+            f'<td>{_money(r["cap"])}{" (incl. sale)" if r["sale"] else ""}</td><td>{_money(r["taxable"])}</td><td>{_money(r["tax"])}</td></tr>'
+            for r in e["fyrows"])
+        cls = "pos" if e["net"] >= 0 else "neg"
+        cards.append(f"""<div class="exc">
+<div class="exh"><div><b>{_h.escape(e['ticker'])}</b> <span>{_h.escape(e['name'][:60])}</span></div><em>Grade {e.get('grade') or '-'}{(' &middot; Income ' + e['incomeGrade']) if e.get('incomeGrade') else ''}</em></div>
+<p class="sub">$10,000 invested on {_d(e['buyDate'])}, sold on {_d(e['sellDate'])} (about 6 months), using real closing prices and real distributions. Assumed for tax: {_h.escape(a['why'])} ({a['franked']*100:.0f}% franked{', treated as capital gains' if a['cg'] else ''}); 32% tax rate. Your fund's tax statement gives the real split.</p>
+<div class="tl">{''.join(tl)}</div>
+<div class="calc-steps">
+<div class="cs"><b>Price gain / loss</b><span>{_money(e['proceeds'])} &minus; {_money(e['cost'])}</span><em>{_money(e['gain'])}</em></div>
+<div class="cs"><b>Distributions received</b><span>{len(e['pays'])} payment{'s' if len(e['pays'])!=1 else ''}</span><em>{_money(e['dist'])}</em></div>
+<div class="cs"><b>Profit before tax</b><span>gain + distributions ({(e['pre']/e['cost']*100):+.1f}%)</span><em>{_money(e['pre'])}</em></div>
+<div class="cs"><b>Tax after franking credits</b><span>see table below (negative = refund)</span><em>{_money(e['tax'])}</em></div>
+<div class="cs tot {cls}"><b>Net profit after tax</b><span>{(e['net']/e['cost']*100):+.1f}% on {_money(e['cost'])}</span><em>{_money(e['net'])}</em></div>
+</div>
+<div class="mapwrap"><table class="fyt"><tr><th>Tax year</th><th>Distributions</th><th>Franking credits</th><th>Capital gain / loss</th><th>Taxable</th><th>Tax</th></tr>{fy}</table></div>
+{f'<p class="sub">Unused capital loss carried forward: <b>{_money(e["carry"])}</b> - it offsets future capital gains.</p>' if e['carry'] > 0 else ''}
+<p class="sub">Costs already inside these numbers: spread about {_money(e['spreadCost'])}, brokerage {_money(2*e['brokerage'])}, management fee about {_money(e['feeCost'])} (taken daily from the price).</p>
+<ul class="les">{_lesson(e)}</ul>
+</div>""")
+    return ('<h3 class="h3" id="real">&#x1F4CA; The same 6 months with real funds: VHY, SEMI and HM1</h3>'
+            '<p class="sub">Rebuilt every day from live prices: buy six months ago, sell at the latest close.</p>'
+            f'<div class="excs">{"".join(cards)}</div>')
+
+
+def build(results, markets, failed=None, examples=None):
     now = datetime.now(MELB)
     stamp = now.strftime("%a %d %b %Y, %I:%M %p %Z").replace(" 0", " ")
     rows = aggregate(results)
@@ -234,7 +308,7 @@ def build(results, markets, failed=None):
                        "have": [m for m in ORDER if m in results]}, separators=(",", ":"))
     warn = (f'<div class="warn">This run could not refresh: {", ".join(labels[m] for m in failed)}. Those pages may be missing or out of date.</div>' if failed else "")
 
-    return f"""<!DOCTYPE html>
+    page = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ETF Grades &amp; Map &mdash; US, ASX and India &mdash; {now:%d %b %Y}</title>
 <meta name="description" content="Every US, ASX and NSE ETF mapped by segment with Minervini SEPA + VCP, ETF quality, ratings and a plain-English guide to how ETFs work.">
@@ -356,3 +430,60 @@ document.getElementById('ctl').addEventListener('click',function(e){{var b=e.tar
  Array.prototype.forEach.call(this.children,function(x){{x.classList.toggle('on',x===b);}});draw(b.dataset.k);}});
 draw('r3');
 </script></body></html>"""
+    return add_examples(page, examples)
+
+
+EX_CSS = """
+.exlink{display:inline-block;margin-top:12px;font-size:12.5px;font-weight:700;color:#fff;background:#3b82f622;border:1px solid #3b82f6;border-radius:16px;padding:6px 14px}
+.ex,.exc{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px}
+.exk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+.exk div{background:var(--bg3);border-radius:8px;padding:7px 9px;font-size:12px}.exk span{display:block;color:var(--muted);font-size:10px}
+.exh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline;margin-bottom:6px}
+.exh b{font-family:'JetBrains Mono',monospace;font-size:16px}.exh span{font-size:12px;color:var(--muted)}.exh em{font-style:normal;font-size:11.5px;color:var(--green)}
+.tl{border-left:2px solid #3b82f655;margin:8px 0 12px 6px;padding-left:12px}
+.tli{display:grid;grid-template-columns:96px 1fr;gap:10px;padding:7px 0;font-size:12.5px;line-height:1.6;color:#c9d6e8;position:relative}
+.tli::before{content:'';position:absolute;left:-18px;top:12px;width:10px;height:10px;border-radius:50%;background:#3b82f6}
+.tli i{font-style:normal;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--amber);padding-top:2px}
+.calc-steps{display:flex;flex-direction:column;gap:4px;margin:8px 0}
+.cs{display:grid;grid-template-columns:190px 1fr auto;gap:10px;align-items:center;background:var(--bg3);border-radius:7px;padding:7px 10px;font-size:12.5px}
+.cs span{color:var(--muted);font-size:11.5px}.cs em{font-style:normal;font-family:'JetBrains Mono',monospace;font-weight:800;white-space:nowrap}
+.cs.tot{border:1px solid var(--green);background:#00d08414}.cs.tot.neg{border-color:var(--red);background:#ff475714}.cs.tot.neg em{color:var(--red)}.cs.tot.pos em{color:var(--green)}
+.fyt{width:100%;border-collapse:collapse;font-size:11.5px;margin:6px 0}.fyt th{text-align:left;color:var(--muted);font-size:10px;padding:4px 6px;border-bottom:1px solid var(--border)}
+.fyt td{padding:5px 6px;border-bottom:1px solid #ffffff08;font-family:'JetBrains Mono',monospace;white-space:nowrap}.fyt td:first-child{font-family:Inter,sans-serif}
+.les{margin:8px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#c9d6e8}.les li{margin-bottom:5px}
+.h3{font-size:16px;margin:22px 0 4px}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px}
+.calc label{font-size:11px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+.calc input{background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:6px 8px;font-family:'JetBrains Mono',monospace;font-size:13px}
+.cout{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:6px;margin-top:6px}
+.cout div{background:var(--bg3);border-radius:7px;padding:7px 10px;font-size:11.5px;display:flex;justify-content:space-between;gap:8px}.cout span{color:var(--muted)}
+.cout b{font-family:'JetBrains Mono',monospace}.cout .big{grid-column:1/-1;border:1px solid var(--green);font-size:14px}.cout .big b{color:var(--green)}
+.dec{display:flex;flex-direction:column;gap:6px;font-size:12.5px;line-height:1.6;color:#c9d6e8}
+.dec>div{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:9px 12px}.dec .decx{border-color:var(--green);background:#00d08410}
+.sc{width:100%;border-collapse:collapse;font-size:12px;margin:6px 0}.sc th{text-align:left;color:var(--muted);font-size:10.5px;padding:5px 6px;border-bottom:1px solid var(--border)}
+.sc td{padding:6px;border-bottom:1px solid #ffffff08;vertical-align:top;line-height:1.5}
+.gb h4{margin:12px 0 4px;font-size:13px;color:#fff}
+@media(max-width:600px){.cs em{white-space:normal;text-align:right}.tli{grid-template-columns:1fr;gap:2px}.cs{grid-template-columns:1fr auto}.cs span{grid-column:1/-1;grid-row:2}}
+"""
+
+
+def add_examples(page, examples=None):
+    """Insert the worked buy-hold-sell example after the market cards. Plain string
+    replacement (not the f-string) because the section carries its own CSS and JS."""
+    import os
+    try:
+        here = os.path.dirname(os.path.abspath(__file__))
+        static = open(os.path.join(here, "hub_example.html"), encoding="utf-8").read()
+        real = examples_html(examples or [])
+        if real:
+            static = static.replace("<!--REAL-->", real)
+        marker = '<h2>&#x1F3C5; How every ETF grades</h2>'
+        if marker not in page:
+            return page
+        page = page.replace("</style></head>", EX_CSS + "</style></head>", 1)
+        page = page.replace(marker, static + "\n" + marker, 1)
+        page = page.replace('<div class="mcards">',
+                            '<p style="text-align:center;margin:0"><a class="exlink" href="#example">&#x1F9ED; New to ETFs? Buy &rarr; hold 6 months &rarr; sell, worked through with VHY, SEMI and HM1</a></p>\n<div class="mcards">', 1)
+    except Exception as e:
+        print(f"Hub example section skipped: {type(e).__name__}: {e}")
+    return page
