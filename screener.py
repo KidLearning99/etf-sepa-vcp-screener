@@ -1126,7 +1126,7 @@ def run_market(m, ratings_ext):
     uni = {"US": universe_us, "AU": universe_au, "IN": universe_in}[m]()
     codes = sorted(uni)
     if TEST_LIMIT:
-        keep = [c for c in ("SPY", "QQQ", "TLT", "GLD", "SLV", "USO", "VYM", "JEPI", "HYG", "SGOV", "GDX", "XLE", "TQQQ", "IBIT", "VAS", "IVV", "NDQ", "VHY", "IHD", "VAF", "AAA", "GOLD", "PMGOLD", "ETPMAG", "QAU", "OOO", "NIFTYBEES", "GOLDBEES", "SILVERBEES", "BANKBEES", "LIQUIDBEES", "MON100") if c in uni]
+        keep = [c for c in ("SPY", "QQQ", "TLT", "GLD", "SLV", "USO", "VYM", "JEPI", "HYG", "SGOV", "GDX", "XLE", "TQQQ", "IBIT", "VAS", "IVV", "NDQ", "VHY", "IHD", "VAF", "AAA", "GOLD", "PMGOLD", "ETPMAG", "QAU", "OOO", "HM1", "AFI", "ARG", "MXT", "WAM", "MFF", "BKI", "PCI", "NIFTYBEES", "GOLDBEES", "SILVERBEES", "BANKBEES", "LIQUIDBEES", "MON100") if c in uni]
         codes = keep + [c for c in codes if c not in keep][:TEST_LIMIT]
     ysym = {c: c + cfg["suffix"] for c in codes}
     back = {v: k for k, v in ysym.items()}
@@ -1202,6 +1202,13 @@ def run_market(m, ratings_ext):
             e.update(name=y.get("name") or u.get("name"), category=y.get("category"), issuer=y.get("issuer"),
                      aum=y.get("aum"), expense=y.get("expense"), yield_=y.get("yield"), inception=y.get("inception"),
                      pd=y.get("pd"), nav=y.get("nav"), spread=y.get("spread"))
+        elif m == "AU" and u.get("kind") == "LIV":
+            e.update(name=u.get("name") or y.get("name"), category=u.get("category"),
+                     aum=(u["mktcap"] * 1e6) if u.get("mktcap") else None, expense=u.get("mer"),
+                     yield_=u.get("distYield"), perfFee=u.get("perfFee"), ntaDisc=u.get("premDisc"),
+                     nta=u.get("nta"), ntaDate=u.get("ntaDate"), structure=u.get("type"),
+                     ret5yAnn=u.get("ret5y"), ret3yAnn=u.get("ret3y"), report=ASX_REPORT_LABEL, isLiv=True,
+                     inception=y.get("inception"))
         elif m == "AU":
             e.update(name=u.get("name") or y.get("name"), category=u.get("category"), issuer=y.get("issuer"),
                      aum=(u["fum"] * 1e6) if u.get("fum") else y.get("aum"),
@@ -1249,8 +1256,8 @@ def run_market(m, ratings_ext):
                 r"international|global|world|foreign|emerging|europe|japan|china|asia|ex-us|ex us|gold|silver|commodit", (e.get("name") or "") + " " + (e.get("category") or ""), re.I)):
             e["pdTiming"] = True     # NAV struck at an overseas close or London fix: not a real premium
         e["ageYears"] = age_years(e.get("inception"))
-        if e["ageYears"] is None and len(hist_map[c]) < 740:
-            e["ageYears"] = round(len(hist_map[c]) / 252, 1)   # listed inside our 3-year window
+        if e["ageYears"] is None:
+            e["ageYears"] = round(len(hist_map[c]) / 252, 1)   # at least as old as its price history
         e = {k: v for k, v in e.items() if v is not None}
         if m == "US" and e.get("aum") and e["aum"] < cfg["min_aum"]:
             continue

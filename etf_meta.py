@@ -47,6 +47,9 @@ SEGMENTS = [
     ("Multi-asset", "Multi-Asset"),
     ("Currency", "Currency"),
     ("Leveraged & inverse", "Leveraged/Inverse"),
+    ("LIC/LIT - Australian shares", "LIC / LIT"),
+    ("LIC/LIT - Global shares", "LIC / LIT"),
+    ("LIC/LIT - Income & credit", "LIC / LIT"),
 ]
 ASSET_CLASS = dict(SEGMENTS)
 SEGMENT_ORDER = {s: i for i, (s, _) in enumerate(SEGMENTS)}
@@ -122,6 +125,13 @@ def classify(market, name, category="", underlying="", asx_type=""):
     name = name or ""
     category = category or ""
     underlying = underlying or ""
+    if asx_type in ("LIC", "LIT"):          # listed investment companies / trusts (ASX)
+        c = category.lower()
+        if c.startswith("fixed income") or re.search(r"income|credit|debt|loan|mortgage", name, re.I) and not c.startswith("equity"):
+            return _seg("LIC/LIT - Income & credit")
+        if "australia" in c:
+            return _seg("LIC/LIT - Australian shares")
+        return _seg("LIC/LIT - Global shares")
     lev = is_leveraged(name, category, asx_type)
     if lev:
         return "Leveraged & inverse", ASSET_CLASS["Leveraged & inverse"], True

@@ -102,6 +102,62 @@ def parse_pdf(pdf_bytes):
     return rows
 
 
+LIV_FIELDS = ["mer", "perfFee", "mktcap", "mktcapChg", "valueTraded", "volume", "trades", "liquidity",
+              "premDisc", "ntaDate", "nta", "lastPrice", "yearHigh", "yearLow", "distYield", "ret1m", "ret1y", "ret3y", "ret5y"]
+
+
+def parse_livs(pdf_bytes):
+    """Listed investment companies (LICs, 'Shares') and trusts (LITs, 'Units'):
+    MER, performance fee, market cap, premium/discount to NTA, NTA, yield, returns."""
+    import pdfplumber
+    rows, category = {}, ""
+    with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
+        for page in pdf.pages:
+            head = (page.extract_text() or "")[:500]
+            if "Listed Investments Summary" not in head:
+                continue
+            words = page.extract_words(x_tolerance=1.5)
+            mer_x = next((w["x0"] for w in words if w["text"] == "MER"), 399) - 6
+            lines, cur, cur_top = [], [], None
+            for w in sorted(words, key=lambda w: (w["top"], w["x0"])):
+                if cur and abs(w["top"] - cur_top) > 2.5:
+                    lines.append(cur); cur = []
+                if not cur:
+                    cur_top = w["top"]
+                cur.append(w)
+            if cur:
+                lines.append(cur)
+            for lw in lines:
+                toks = _merge(lw)
+                texts = [t["text"] for t in toks]
+                if (len(texts) >= 6 and CODE_RE.match(texts[0]) and toks[0]["x0"] < 60
+                        and texts[1] in ("Shares", "Units")):
+                    name, vals = [], []
+                    for t in toks[2:]:
+                        if not vals and t["x0"] < mer_x:
+                            name.append(t["text"])
+                        else:
+                            vals.append(t["text"])
+                    if len(vals) < 15:
+                        continue
+                    r = {}
+                    for k, v in zip(LIV_FIELDS, vals):
+                        if k == "perfFee":
+                            r[k] = v if v in ("Yes", "No") else None
+                        elif k == "ntaDate":
+                            r[k] = v if re.match(r"\d+/\d+/\d{4}", v) else None
+                        else:
+                            r[k] = _num(v)
+                    r.update(code=texts[0], type="LIC" if texts[1] == "Shares" else "LIT",
+                             name=" ".join(name), category=category, kind="LIV")
+                    rows[texts[0]] = r
+                elif texts and toks[0]["x0"] < 60 and not any(_num(t) is not None for t in texts) and len(" ".join(texts)) < 70:
+                    line = " ".join(texts)
+                    if " - " in line or line in ("Infrastructure", "Mixed", "Fixed Income", "Private Equity", "Alternatives"):
+                        category = line
+    return rows
+
+
 def fetch_latest(today=None):
     last_err = None
     for label, url in report_urls(today):
@@ -111,6 +167,13 @@ def fetch_latest(today=None):
                 continue
             rows = parse_pdf(r.content)
             if len(rows) > 100:
+                try:
+                    livs = parse_livs(r.content)
+                except Exception as e:
+                    print(f"LIC/LIT table not parsed: {e}")
+                    livs = {}
+                for k, v in livs.items():
+                    rows.setdefault(k, v)
                 return label, rows
             last_err = f"{label}: only {len(rows)} rows parsed"
         except Exception as e:

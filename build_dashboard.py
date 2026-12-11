@@ -103,7 +103,7 @@ details.minor>summary{cursor:pointer;padding:10px 12px;font-weight:800;font-size
 .cmpt th{font-family:'JetBrains Mono',monospace;color:#e8f0fe}.cmpt th div{font-family:Inter;font-weight:400;font-size:9.5px;color:var(--muted)}.cmpt td:first-child{color:var(--muted);white-space:nowrap}
 """
 
-TYPE_ORDER = ["broad", "strategy", "sector", "bond", "cash", "commodity", "options", "multi", "crypto", "currency", "leveraged"]
+TYPE_ORDER = ["broad", "strategy", "sector", "bond", "cash", "commodity", "options", "multi", "crypto", "currency", "lic", "leveraged"]
 
 
 def summary(r):
@@ -151,6 +151,7 @@ def grade_sections(data, cfg, label):
     cmd = pick([r for r in plain if r["ownGrade"]["type"] == "commodity" or r["etf"]["segment"] == "Gold miners"],
                lambda r: -r["ownGrade"]["score"], 9)
     rot = pick([r for r in plain if r["rotation"].get("score") is not None], lambda r: -r["rotation"]["score"], 9)
+    lic = pick([r for r in plain if r["ownGrade"]["type"] == "lic"], lambda r: -r["ownGrade"]["score"], 9, one_per_seg=False)
     def sec(id_, title, sub, rows, why):
         if not rows:
             return ""
@@ -163,6 +164,8 @@ def grade_sections(data, cfg, label):
                lambda r: f'{r["timing"]["signal"]} &middot; {r["ownGrade"]["score"]}/100 &middot; {(r.get("pctFromHigh") or 0):.1f}% below high')
     out += sec("metals", "&#x1F947; Gold, silver &amp; commodities", "Metal, energy, farm and broad commodity funds (plus gold miners), by grade.", cmd,
                lambda r: f'{r["etf"]["segment"]} &middot; {fee(r)} &middot; 1Y {((r.get("metrics") or {}).get("ret1y") or 0):+.1f}% &middot; {r["timing"]["signal"]}')
+    out += sec("lics", "&#x1F3E2; LICs &amp; LITs (listed investment companies and trusts)", "Not ETFs: companies and trusts with a fixed number of shares, so the price can sit above or below the value of what they own (NTA). Graded with their own rules - fees incl. performance fees, price vs NTA, results, dividends. Open one for a full explanation of how they work.", lic,
+               lambda r: f'{r["ownGrade"]["score"]}/100 &middot; {r["etf"].get("ntaDisc", 0):+.1f}% vs NTA &middot; {(r["dist"].get("ttmYield") or r["etf"].get("yield") or 0):.1f}% yield &middot; {r["etf"]["segment"].replace("LIC/LIT - ", "")}')
     out += sec("rotation", "&#x1F504; Rotation leaders (for traders)", "Strongest relative strength, dual momentum and segment strength right now - about the next few weeks or months, not about quality.", rot,
                lambda r: f'Rotation {r["rotation"]["grade"]} ({r["rotation"]["score"]}) &middot; RS {r.get("rsRating", "-")} &middot; {r["etf"]["segment"]}')
     return out
@@ -341,6 +344,7 @@ def build(data, market="US", cfg=None, meta=None):
                f'<button class="fbtn efb" onclick="setEF(\'buy\',this)">&#x23F1; Buy zone / accumulate ({tmc.get("buy", 0) + tmc.get("accumulate", 0)})</button>'
                f'<button class="fbtn efb" onclick="setEF(\'income\',this)">&#x1F4B0; Income 3%+</button>'
                f'<button class="fbtn efb" onclick="setEF(\'cmdty\',this)">&#x1F947; Commodities</button>'
+               + (f'<button class="fbtn efb" onclick="setEF(\'lic\',this)">&#x1F3E2; LICs / LITs</button>' if market == "AU" else '') +
                f'<button class="fbtn efb" onclick="setEF(\'avoid\',this)">&#x26D4; Downtrend</button>'
                f'<button class="fbtn efb" onclick="setEF(\'mv\',this)" title="Minor strategy">&#x1F4C8; Minervini setups</button>'
                f'<div class="tsep"></div>'

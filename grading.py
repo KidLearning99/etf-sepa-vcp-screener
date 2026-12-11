@@ -45,11 +45,13 @@ TYPE_OF_SEGMENT = {
     "Industrial metals": "commodity", "Agriculture": "commodity", "Broad commodities": "commodity", "Gold miners": "sector",
     "Crypto": "crypto", "Multi-asset": "multi", "Currency": "currency",
     "Options income": "options", "Leveraged & inverse": "leveraged",
+    "LIC/LIT - Australian shares": "lic", "LIC/LIT - Global shares": "lic", "LIC/LIT - Income & credit": "lic",
 }
 TYPE_LABEL = {
     "broad": "Broad equity", "strategy": "Strategy / factor equity", "sector": "Sector & thematic equity",
     "bond": "Bonds", "cash": "Cash & money market", "commodity": "Gold & commodities", "crypto": "Crypto",
     "multi": "Multi-asset", "currency": "Currency", "options": "Options income", "leveraged": "Leveraged & inverse",
+    "lic": "Listed investment company / trust",
 }
 
 # Pillar weights per type (each row sums to 100)
@@ -66,6 +68,7 @@ WEIGHTS = {
     "multi":    (25, 15, 10, 5, 15, 20, 10, 0),
     "currency": (25, 25, 20, 15, 0, 0, 15, 0),
     "leveraged": (10, 20, 20, 10, 0, 20, 20, 0),
+    "lic":      (15, 15, 10, 15, 0, 25, 10, 10),
 }
 PILLARS = ["Cost", "Size & survival", "Tradability", "Tracking", "Portfolio quality", "Long-term results", "Downside risk", "Income sustainability"]
 
@@ -82,6 +85,7 @@ FEE = {
     "crypto": [(0.15, 1), (0.25, .85), (0.50, .55), (1.0, .25), (1.5, .05)],
     "currency": [(0.30, 1), (0.45, .8), (0.65, .5), (1.0, .2)],
     "leveraged": [(0.50, 1), (0.80, .6), (1.0, .4), (1.5, .1)],
+    "lic": [(0.15, 1), (0.50, .8), (0.80, .6), (1.0, .45), (1.3, .25), (1.8, .05)],
 }
 # Worst fall over the last 5 years (%) -> score, per type
 DRAWDOWN = {
@@ -96,7 +100,22 @@ DRAWDOWN = {
     "multi": [(-12, 1), (-20, .7), (-30, .45), (-45, .2)],
     "currency": [(-8, 1), (-15, .6), (-25, .25)],
     "leveraged": [(-40, .6), (-60, .3), (-80, .1), (-95, 0)],
+    "lic": [(-20, 1), (-30, .75), (-40, .5), (-55, .25), (-70, .1)],
 }
+
+
+def nta_score(pd):
+    """LIC/LIT price vs net tangible assets. Near NTA is fair; a big premium means
+    paying more than the assets are worth; a deep discount is cheap but often lasts."""
+    if pd is None:
+        return None
+    if -8 <= pd <= 2: return 1.0
+    if 2 < pd <= 5: return .7
+    if 5 < pd <= 10: return .4
+    if pd > 10: return .15
+    if -15 <= pd < -8: return .8
+    if -25 <= pd < -15: return .6
+    return .35
 AUM_USD = [(10e9, 1), (1e9, .9), (500e6, .8), (250e6, .7), (100e6, .55), (50e6, .4), (20e6, .25), (5e6, .1), (0, .05)]
 AGE = [(10, 1), (5, .85), (3, .7), (1, .45), (0, .2)]
 ADV_USD = [(100e6, 1), (20e6, .9), (5e6, .8), (1e6, .65), (250e3, .5), (50e3, .3), (0, .15)]
@@ -162,6 +181,12 @@ def own_grade(r, usd):
         parts.append({"name": PILLARS[i], "pts": round(val * w[i], 1), "max": w[i], "why": why, "how": how})
 
     fee = e.get("expense")
+    if typ == "lic" and fee is not None and e.get("perfFee") == "Yes":
+        v = max(0, _interp_desc(fee, FEE[typ]) - 0.2)
+        add(0, v, f"{fee:.2f}% a year plus a performance fee", "LIC/LIT fee scale: 0.15% or less full marks, 1.0% gets 45%; a performance fee (a cut of returns above a benchmark) costs another 20% of the pillar.")
+        fee = None
+    elif typ == "lic" and fee is None:
+        notes.append("No management fee is published for this company (some LICs, such as Hearts and Minds, have managers working without fees but donate part of the assets each year), so the Cost pillar is left out - check the annual report for the real yearly cost.")
     add(0, _interp_desc(fee, FEE[typ]), f"{fee:.2f}% a year" if fee is not None else "",
         f"Fee scale for {TYPE_LABEL[typ].lower()}: full marks at {FEE[typ][0][0]:.2f}% or less, about half at {FEE[typ][len(FEE[typ])//2][0]:.2f}%, near zero above {FEE[typ][-1][0]:.2f}%.")
 
@@ -189,6 +214,9 @@ def own_grade(r, usd):
             "Daily traded value (US$100M+ full marks, US$1M 65%) and bid-ask spread (0.03% or less full marks, 0.30% half). When the spread is known it counts for 60%, because it is what you actually pay.")
 
     tv, tw = [], []
+    if typ == "lic" and e.get("ntaDisc") is not None:
+        add(3, nta_score(e["ntaDisc"]), f"price {e['ntaDisc']:+.1f}% vs net tangible assets (NTA ${e.get('nta', 0):.2f})",
+            "Price vs NTA (the value of what the company owns): within -8% to +2% full marks, a premium over 10% gets 15% (you pay more than the assets are worth), a discount of 15-25% gets 60% (cheap, but discounts often persist for years).")
     if e.get("pd") is not None and not e.get("pdTiming"):
         tv.append(_interp_desc(abs(e["pd"]), PD)); tw.append(f"{e['pd']:+.2f}% vs NAV")
     if e.get("te") is not None:
@@ -197,9 +225,9 @@ def own_grade(r, usd):
         gap = -(e["td1y"]) - (fee or 0)        # lag beyond the fee
         tv.append(1 if gap <= 0.1 else .7 if gap <= 0.3 else .4 if gap <= 0.7 else .15)
         tw.append(f"lagged index by {abs(e['td1y']):.2f}%" if e["td1y"] < 0 else f"beat index by {e['td1y']:.2f}%")
-    if tv:
+    if tv and typ != "lic":
         add(3, sum(tv) / len(tv), ", ".join(tw), "Price vs NAV (within 0.05% full marks, 1% gets 20%), tracking error (0.05% or less full marks) and how far it lagged its index beyond its own fee.")
-    else:
+    elif typ != "lic":
         notes.append("No NAV or index-tracking data for this fund, so the Tracking pillar is left out and the score uses the rest.")
 
     # Portfolio quality
@@ -264,6 +292,10 @@ def own_grade(r, usd):
         if sus is not None:
             add(7, sus, d.get("sustainWhy", ""), "Whether the payout is earned or paid from capital: if the price keeps sliding while a high yield is paid, the fund is handing back your own money.")
 
+    if typ == "lic":
+        for p in parts:
+            if p["name"] == "Tracking":
+                p["name"] = "Price vs NTA"
     got = sum(p["pts"] for p in parts)
     mx = sum(p["max"] for p in parts)
     score = round(got / mx * 100) if mx else None
@@ -429,6 +461,15 @@ def failure_risk(r, usd):
         struct.append(("medium", "Holds crypto through a custodian. Price swings of 50-80% have happened, and the fund relies on the custodian's security."))
     if r.get("ownGrade", {}).get("type") == "options" and (d.get("sustain") or 1) < 0.5:
         struct.append(("medium", "High payouts while the price slides: part of the income is your own capital coming back, so the fund slowly shrinks."))
+    if r.get("ownGrade", {}).get("type") == "lic":
+        pdv = e.get("ntaDisc")
+        if pdv is not None and pdv <= -20:
+            struct.append(("medium", f"Trades {abs(pdv):.0f}% below the value of its assets. Deep discounts usually mean investors have lost faith in the manager or the strategy; they can last for years, and they widen in sell-offs."))
+        if pdv is not None and pdv >= 10:
+            struct.append(("medium", f"Trades {pdv:.0f}% above the value of its assets - you pay more than the investments are worth, and premiums can vanish quickly."))
+        if e.get("perfFee") == "Yes":
+            struct.append(("low", "Charges a performance fee on top of the management fee, which reduces what holders keep in good years."))
+        struct.append(("low", "A LIC/LIT has a fixed number of shares (no creation and redemption like an ETF), so the price can drift away from the asset value. Common endings: a takeover or merger, a buy-back to close the discount, or a vote to wind up and return the assets."))
     dd = m.get("maxDD5y") if m.get("maxDD5y") is not None else m.get("maxDD")
     if dd is not None:
         lvl = "high" if dd <= -50 else "medium" if dd <= -30 else "low"
