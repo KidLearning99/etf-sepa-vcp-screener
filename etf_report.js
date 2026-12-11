@@ -252,9 +252,37 @@ function keyPoints(r){
   if(g.grade)o.push('<b>Grade '+g.grade+'</b> ('+g.score+'/100) under the '+_esc(g.typeLabel||'')+' rules'+(g.provisional?', provisional':'')+'.');
   if(_num(d.ttmYield))o.push('<b>Income:</b> paid '+d.ttmYield.toFixed(2)+'% over the last 12 months'+((r.incomeGrade||{}).grade?', reliability '+r.incomeGrade.grade:'')+'.');
   if(tm.signal)o.push('<b>Buy timing:</b> '+_esc(tm.signal)+'.');
+  if(r.tech2){var tc=TCL[r.tech2.code];o.push('<b>Technical summary:</b> <span style="color:'+tc[1]+'">'+tc[0]+'</span> ('+r.tech2.bull+' bullish, '+r.tech2.bear+' bearish of '+r.tech2.items.length+').');}
+  if(r.analyst)o.push('<b>Analysts on its holdings:</b> '+_esc(r.analyst.label)+' ('+r.analyst.rec.toFixed(2)+' on a 1-5 scale'+(_num(r.analyst.upside)?', average target '+(r.analyst.upside>=0?'+':'')+r.analyst.upside.toFixed(1)+'%':'')+').');
   if(k.level)o.push('<b>Closure / failure risk:</b> '+k.level+'.');
   if(x)o.push('<b>Price:</b> '+_pfmt(x.last)+' ('+_pct(x.chg)+' on the day), 52-week range '+_pfmt(x.lo52)+' &ndash; '+_pfmt(x.hi52)+'.');
   return o.length?'<div class="kp"><h4>&#x1F4CC; Key points</h4><ul>'+o.map(function(t){return '<li>'+t+'</li>';}).join('')+'</ul></div>':'';
+}
+
+// ── Technical scorecard (ETF-specific indicators) ──────────────────────────
+var TCL={sb:['Strong buy','#00d084'],b:['Buy','#7bd88f'],n:['Neutral','#9fb3cc'],s:['Sell','#ff9f43'],ss:['Strong sell','#ff4757']};
+function techHTML(r){
+  var t=r.tech2;if(!t)return para('Not enough price history for the technical scorecard yet.');
+  var c=TCL[t.code]||['-','#9fb3cc'];
+  var o='<div class="rgrade"><span class="tchip" style="color:'+c[1]+';border-color:'+c[1]+'66">'+c[0]+'</span><div><b>'+t.bull+' bullish &middot; '+t.neutral+' neutral &middot; '+t.bear+' bearish</b> across '+t.items.length+' indicators</div></div>';
+  o+=t.items.map(function(i){var col=i.signal>0?'#00d084':i.signal<0?'#ff4757':'#9fb3cc',lab=i.signal>0?'Bullish':i.signal<0?'Bearish':'Neutral';
+    return '<div class="prow"><span>'+_esc(i.name)+'</span><span class="tchip" style="color:'+col+';border-color:'+col+'55">'+lab+'</span><b>'+_esc(i.value)+'</b><em>'+_esc(i.text)+' <details class="ec-w inl"><summary>how it works</summary>'+_esc(i.how)+'</details></em></div>';}).join('');
+  o+=para('<b>How to use this:</b> no single indicator is reliable on its own. The trend rules (10-month average, 50/200-day cross, 12-month momentum) matter most for long-term holders; MACD, RSI and Bollinger Bands are for timing an entry. A summary of "Buy" means most indicators agree the trend is up - it is not a forecast.');
+  return o;
+}
+
+// ── Analyst ratings (holdings-weighted) ───────────────────────────────────
+function analystHTML(r){
+  var a=r.analyst,ext=r.rating||{},o='';
+  if(a){
+    var col=a.rec<=2.5?'#00d084':a.rec<=3.5?'#ff9f43':'#ff4757';
+    o+='<div class="rgrade"><span class="tchip" style="color:'+col+';border-color:'+col+'66">'+_esc(a.label)+' ('+a.rec.toFixed(2)+')</span><div><b>Wall Street view of what this fund holds</b></div></div>';
+    o+=kvg([['Consensus (1 = strong buy, 5 = sell)',a.rec.toFixed(2)],['Analyst ratings counted',String(a.analysts)],['Fund weight covered',a.cover.toFixed(0)+'%'],_num(a.upside)?['Avg price-target upside',(a.upside>=0?'+':'')+a.upside.toFixed(1)+'%']:null,['Updated',a.asOf||'-']]);
+    o+=para('<b>How this works:</b> analysts rate companies, not ETFs, so this is the average rating on the fund&#39;s top holdings, weighted by how much of the fund each one is. It covers '+a.cover.toFixed(0)+'% of the fund. Analysts lean optimistic - "Hold" is often their polite "sell", and average price targets have historically been too high - so use it to compare funds rather than as a forecast.');
+  }else o+=para('No analyst consensus for this fund: its top holdings are not covered by analysts in the data (common for bond, cash, commodity and Indian funds), or the weekly analyst refresh has not run yet.');
+  if(ext.zacks)o+=para('<b>Zacks ETF Rank:</b> '+ext.zacks+' ('+({1:'Strong Buy',2:'Buy',3:'Hold',4:'Sell',5:'Strong Sell'}[ext.zacks])+') - Zacks rates the fund itself on expected performance over the next year, based on its holdings&#39; earnings estimate revisions, momentum and costs.');
+  if(ext.ms)o+=para('<b>Morningstar:</b> '+_stars(ext.ms)+' - a backward-looking star rating of risk-adjusted returns against similar funds.');
+  return o;
 }
 
 function etfReport(r){
@@ -264,6 +292,8 @@ function etfReport(r){
     sec('&#128188; Holdings &amp; financials','valuation, credit, rates, structure',portfolioHTML(r),false)+
     sec('&#128176; Income &amp; distributions','yield, payment history, reliability',incomeHTML(r),false)+
     sec('&#9201; Good time to buy?','ETF trend and pullback indicators',timingHTML(r),false)+
+    sec('&#128208; Technical scorecard','11 indicators chosen for ETFs',techHTML(r),false)+
+    sec('&#127891; Analyst ratings','Wall Street consensus on the holdings, Zacks, Morningstar',analystHTML(r),false)+
     sec('&#128260; Rotation','for traders',rotationHTML(r),false)+
     sec('&#9888; Risks - could it fail?','closure, structure, price falls',riskHTML(r),false)+
     sec('&#129534; Tax notes','',taxHTML(r),false)+
@@ -283,7 +313,7 @@ function render(){
     if(!lev&&!sec&&!q&&G.t==='leveraged')return false;
     var g=(G.g||'').charAt(0);
     switch(ETF_F){case 'A':case 'B':case 'C':if(g!==ETF_F)return false;break;case 'DF':if(g!=='D'&&g!=='F')return false;break;
-      case 'buy':if(G.tm!=='buy'&&G.tm!=='accumulate')return false;break;case 'avoid':if(G.tm!=='avoid')return false;break;case 'safe':if(['ring','ring_cp','lic'].indexOf(G.ow)<0)return false;break;case 'iou':if(G.ow!=='iou'&&G.ow!=='backed')return false;break;
+      case 'buy':if(G.tm!=='buy'&&G.tm!=='accumulate')return false;break;case 'avoid':if(G.tm!=='avoid')return false;break;case 'tbuy':if(G.tc!=='sb'&&G.tc!=='b')return false;break;case 'abuy':if(!(G.an&&G.an<=2.5))return false;break;case 'safe':if(['ring','ring_cp','lic'].indexOf(G.ow)<0)return false;break;case 'iou':if(G.ow!=='iou'&&G.ow!=='backed')return false;break;
       case 'income':if(!G.ig||'AB'.indexOf(G.ig.charAt(0))<0||!(G.y>=3))return false;break;case 'cmdty':if(G.t!=='commodity')return false;break;case 'lic':if(G.t!=='lic')return false;break;
       case 'mv':if(!r.decision||(r.decision.action!=='BUY'&&r.decision.action!=='ALERT'))return false;break;}
     return true;});

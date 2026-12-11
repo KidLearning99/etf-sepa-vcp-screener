@@ -31,6 +31,7 @@ import asx_report
 import india_amfi
 import india_index
 import issuer_holdings
+import etf_tech
 import grading
 
 MELBOURNE = ZoneInfo("Australia/Melbourne")
@@ -212,6 +213,52 @@ def nse_etf_stats():
     except Exception as e:
         print(f"NSE ETF API failed: {e}")
         return {}
+
+
+def load_analyst():
+    """Weekly snapshot of Wall Street analyst ratings for the stocks the funds hold (analyst.py)."""
+    try:
+        d = _snapshot("data/analyst.json")
+        meta = d.pop("_meta", {})
+        print(f"Analyst ratings: {len(d)} stocks as of {meta.get('asOf')}")
+        return {"data": d, "asOf": meta.get("asOf")}
+    except Exception:
+        return {"data": {}, "asOf": None}
+
+
+ANALYST = None
+REC_LABEL = [(1.5, "Strong buy"), (2.5, "Buy"), (3.5, "Hold"), (4.5, "Underperform"), (9, "Sell")]
+
+
+def analyst_view(r, an):
+    """Holdings-weighted analyst consensus: analysts rate stocks, not ETFs, so the fund's view is the
+    weighted average of the ratings on what it holds."""
+    if not an or not an.get("data"):
+        return None
+    hs = r["etf"].get("holdings") or []
+    if not any(len(h) > 3 for h in hs) and r["etf"].get("_hsym"):
+        hs = [[s_, "", w_, s_] for s_, w_ in r["etf"]["_hsym"]]
+    tw = cw = rec = up = 0.0
+    nan_ = 0
+    upw = 0.0
+    for h in hs:
+        w = h[2] if len(h) > 2 and h[2] else 0
+        tw += w
+        x = an["data"].get(h[3]) if len(h) > 3 and h[3] else None
+        if not x or x[0] is None:
+            continue
+        cw += w
+        rec += w * x[0]
+        nan_ += int(x[1] or 0)
+        if x[2] is not None:
+            up += w * x[2]
+            upw += w
+    if cw < 15 or nan_ < 3:
+        return None
+    avg = rec / cw
+    return {"rec": round(avg, 2), "label": next(l for t, l in REC_LABEL if avg <= t),
+            "upside": round(up / upw, 1) if upw else None, "analysts": nan_, "cover": round(cw, 1),
+            "top": round(tw, 1), "asOf": an.get("asOf")}
 
 
 def load_ratings():
@@ -996,7 +1043,7 @@ def fund_extras(t):
         hl = []
         for sym2, row in th.head(10).iterrows():
             try:
-                hl.append([str(sym2), str(row.get("Name", sym2))[:40], round(float(row.get("Holding Percent", 0)) * 100, 2)])
+                hl.append([str(sym2), str(row.get("Name", sym2))[:40], round(float(row.get("Holding Percent", 0)) * 100, 2), str(sym2)])
             except Exception:
                 pass
         if hl:
@@ -1441,6 +1488,8 @@ def run_market(m, ratings_ext):
                 e["sectors"] = ih["sectors"]
             if ih.get("assetMix"):
                 e["assetMix"] = ih["assetMix"]
+            if not any(len(h) > 3 for h in ih["holdings"]) and y.get("holdings"):
+                e["_hsym"] = [[h[3], h[2]] for h in y["holdings"] if len(h) > 3]   # symbols for the analyst view
             e["holdingsNote"] = (f"Holdings from the issuer's own published file ({ih['source']})" + (f" as at {ih['asOf']}" if ih.get("asOf") else "")
                                  + (f" ({ih['n']} positions)." if ih.get("n") and not ih.get("topOnly") else " (top holdings only)."))
         if m == "US":
@@ -1550,6 +1599,11 @@ def run_market(m, ratings_ext):
             r["ownGrade"].setdefault("notes", []).extend("Data check: " + x for x in checks)
         r["incomeGrade"] = grading.income_grade(r)
         r["timing"] = grading.timing(r)
+        try:
+            r["tech2"] = etf_tech.compute(h.tail(400), SPY_CLOSE, broad=(typ == "broad"))
+        except Exception:
+            r["tech2"] = None
+        r["analyst"] = analyst_view(r, ANALYST)
     seg_rs = {}
     for r in out:
         if r.get("rsRating") is not None and not r["etf"].get("leveraged"):
@@ -1714,6 +1768,7 @@ if __name__ == "__main__":
     import sys, traceback
     print(f"SEPA+VCP ETF Screener - {datetime.now(MELBOURNE):%d %b %Y %H:%M} Melbourne")
     ratings_ext = load_ratings()
+    ANALYST = load_analyst()
     load_fx()
     results, failed = {}, []
     for m in ONLY:
@@ -1740,6 +1795,18 @@ if __name__ == "__main__":
             json.dump({m: {"out": v[0], "lite": v[1], "meta": v[2]} for m, v in results.items()}, f, default=str)
     import build_dashboard, build_hub
     os.makedirs("site", exist_ok=True)
+    try:                                                   # for the weekly analyst-ratings job
+        hs = {}
+        for m, (out, lite, meta) in results.items():
+            for r in out:
+                syms = [[h[3], h[2]] for h in (r["etf"].get("holdings") or []) if len(h) > 3 and h[3]] or (r["etf"].get("_hsym") or [])
+                if syms:
+                    hs.setdefault(m, {})[r["ticker"]] = syms
+        with open(os.path.join("site", "holdings_symbols.json"), "w", encoding="utf-8") as f:
+            json.dump(hs, f, separators=(",", ":"))
+        print(f"holdings_symbols.json: {sum(len(v) for v in hs.values())} funds, {len({s[0] for v in hs.values() for x in v.values() for s in x})} stocks")
+    except Exception:
+        traceback.print_exc()
     for m, (out, lite, meta) in results.items():
         try:
             html, side, detail = build_dashboard.build(out, market=m, cfg=MARKETS[m], meta=meta)

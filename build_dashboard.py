@@ -16,7 +16,7 @@ import dash_base
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HEAVY = ("tech", "decision", "ohlcv", "ichimoku", "patterns", "analysis", "candleSignals", "revQuarters",
-         "ownGrade", "incomeGrade", "rotation", "risk", "timing", "dist", "quality", "px", "own")
+         "ownGrade", "incomeGrade", "rotation", "risk", "timing", "dist", "quality", "px", "own", "tech2", "analyst")
 MELB = ZoneInfo("Australia/Melbourne")
 
 CSS = """
@@ -118,7 +118,8 @@ def summary(r):
     g, ig, tm, ro, rk, d = (r.get(k) or {} for k in ("ownGrade", "incomeGrade", "timing", "rotation", "risk", "dist"))
     return {"g": g.get("grade"), "s": g.get("score"), "t": g.get("type"), "tl": g.get("typeLabel"), "ig": ig.get("grade"),
             "is": ig.get("score"), "y": d.get("ttmYield"), "tm": tm.get("code"), "rot": ro.get("grade"), "rs2": ro.get("score"),
-            "rk": rk.get("level"), "ow": (r.get("own") or {}).get("code")}
+            "rk": rk.get("level"), "ow": (r.get("own") or {}).get("code"),
+            "tc": (r.get("tech2") or {}).get("code"), "an": (r.get("analyst") or {}).get("rec")}
 
 
 def _gb(g, big=False):
@@ -361,6 +362,8 @@ def build(data, market="US", cfg=None, meta=None):
                f'<button class="fbtn efb" onclick="setEF(\'income\',this)">&#x1F4B0; Income 3%+</button>'
                f'<button class="fbtn efb" onclick="setEF(\'cmdty\',this)">&#x1F947; Commodities</button>'
                + (f'<button class="fbtn efb" onclick="setEF(\'lic\',this)">&#x1F3E2; LICs / LITs</button>' if market == "AU" else '') +
+               f'<button class="fbtn efb" onclick="setEF(\'tbuy\',this)" title="Most technical indicators bullish">&#x1F4D0; Technicals buy ({sum(1 for r in data if (r.get("tech2") or {}).get("code") in ("sb", "b"))})</button>'
+               f'<button class="fbtn efb" onclick="setEF(\'abuy\',this)" title="Analysts rate the holdings Buy or better">&#x1F393; Analysts buy ({sum(1 for r in data if (r.get("analyst") or {}).get("rec") and r["analyst"]["rec"] <= 2.5)})</button>'
                f'<button class="fbtn efb" onclick="setEF(\'safe\',this)" title="Assets held for unitholders, separate from the issuer" style="color:#00d084">&#x1F6E1; Ring-fenced ({sum(1 for r in data if (r.get("own") or {}).get("code") in ("ring", "ring_cp", "lic"))})</button>'
                f'<button class="fbtn efb" onclick="setEF(\'iou\',this)" title="ETNs and issuer-backed products" style="color:#ff9f43">&#x26A0; Issuer IOU / backed ({sum(1 for r in data if (r.get("own") or {}).get("code") in ("iou", "backed"))})</button>'
                f'<button class="fbtn efb" onclick="setEF(\'avoid\',this)">&#x26D4; Downtrend</button>'

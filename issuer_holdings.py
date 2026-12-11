@@ -38,6 +38,25 @@ def _num(x):
         return None
 
 
+BBG = {"US": "", "UW": "", "UN": "", "UQ": "", "UA": "", "UR": "", "UF": "", "AT": ".AX", "AU": ".AX", "LN": ".L", "JT": ".T", "JP": ".T",
+       "HK": ".HK", "TT": ".TW", "FP": ".PA", "GY": ".DE", "GR": ".DE", "NA": ".AS", "SW": ".SW", "SE": ".SW", "CN": ".TO", "CT": ".TO",
+       "KS": ".KS", "IM": ".MI", "SM": ".MC", "SS": ".ST", "DC": ".CO", "FH": ".HE", "NO": ".OL", "IN": ".NS", "IB": ".BO", "BB": ".BR",
+       "ID": ".IR", "SP": ".SI", "NZ": ".NZ", "TB": ".BK", "MK": ".KL", "IJ": ".JK", "BZ": ".SA", "MM": ".MX", "PW": ".WA", "AV": ".VI"}
+CC = {"AU": ".AX", "US": "", "GB": ".L", "JP": ".T", "HK": ".HK", "TW": ".TW", "FR": ".PA", "DE": ".DE", "NL": ".AS", "CH": ".SW",
+      "CA": ".TO", "KR": ".KS", "IT": ".MI", "ES": ".MC", "SE": ".ST", "DK": ".CO", "FI": ".HE", "NO": ".OL", "IN": ".NS", "SG": ".SI", "NZ": ".NZ"}
+
+
+def bbg_to_yahoo(code):
+    """'AAPL UW' -> 'AAPL', 'BHP AT' -> 'BHP.AX'. None when the exchange is unknown."""
+    p = (code or "").strip().split()
+    if len(p) < 2 or p[1].upper() not in BBG:
+        return None
+    t = p[0].replace("/", "-")
+    if BBG[p[1].upper()] == ".HK":
+        t = t.zfill(4)
+    return t + BBG[p[1].upper()]
+
+
 def _pack(rows, source, as_of, sector_key=None, class_key=None):
     """rows: list of dicts with name, code, w (percent) and optional sector / class."""
     rows = [r for r in rows if r.get("w") is not None]
@@ -45,7 +64,7 @@ def _pack(rows, source, as_of, sector_key=None, class_key=None):
         return None
     rows.sort(key=lambda r: -r["w"])
     top = rows[:10]
-    out = {"holdings": [[(r.get("code") or "")[:14], (r.get("name") or "")[:40], round(r["w"], 2)] for r in top],
+    out = {"holdings": [[(r.get("code") or "")[:14], (r.get("name") or "")[:40], round(r["w"], 2)] + ([r["ysym"]] if r.get("ysym") else []) for r in top],
            "top10": round(sum(r["w"] for r in top), 1), "source": source, "asOf": as_of, "n": len(rows)}
     for key, field in ((sector_key, "sectors"), (class_key, "assetMix")):
         if not key:
@@ -79,7 +98,7 @@ def betashares(t):
         w = _num(rec.get("Weight (%)"))
         if w is None:
             continue
-        rows.append({"code": (rec.get("Ticker") or "").split(" ")[0], "name": (rec.get("Name") or "").title(),
+        rows.append({"code": (rec.get("Ticker") or "").split(" ")[0], "name": (rec.get("Name") or "").title(), "ysym": bbg_to_yahoo(rec.get("Ticker")),
                      "w": w, "sector": rec.get("Sector") or rec.get("Asset Class"), "cls": rec.get("Asset Class")})
     return _pack(rows, "Betashares", as_of, "sector", "cls")
 
@@ -117,7 +136,9 @@ def vanguard(t):
     except Exception:
         return None
     rows = [{"code": i.get("ticker") or "", "name": i.get("name") or i.get("longName"), "w": _num(i.get("marketValPercent")),
-             "sector": i.get("sectorName")} for i in items]
+             "sector": i.get("sectorName"),
+             "ysym": (i["ticker"] + CC[i["countryCode"]]) if i.get("ticker") and i.get("countryCode") in CC and not i.get("maturityDate") else None}
+            for i in items]
     as_of = next((i.get("effectiveDate") for i in items if i.get("effectiveDate")), None)
     return _pack(rows, "Vanguard", as_of, "sector")
 
@@ -181,7 +202,8 @@ def vaneck(t):
             continue
         if 0 < w <= 1 and "%" not in str(v[jw]):
             w *= 100                                  # stored as a fraction
-        rows.append({"code": str(v[jt]).split(" ")[0] if jt is not None and str(v[jt]) != "nan" else "",
+        rows.append({"ysym": bbg_to_yahoo(str(v[jt])) if jt is not None and str(v[jt]) != "nan" else None,
+                     "code": str(v[jt]).split(" ")[0] if jt is not None and str(v[jt]) != "nan" else "",
                      "name": str(v[jn]), "w": w, "sector": str(v[js]) if js is not None and str(v[js]) != "nan" else None})
     return _pack(rows, "VanEck", as_of, "sector" if js is not None else None)
 

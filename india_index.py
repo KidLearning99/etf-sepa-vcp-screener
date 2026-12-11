@@ -113,7 +113,7 @@ def load(index_files):
             w = w.dropna(subset=["cap"])
             w["pct"] = w["cap"] / w["cap"].sum() * 100
             w = w.sort_values("pct", ascending=False)
-            o["holdings"] = [[r.Symbol, str(r.Company)[:40], round(float(r.pct), 2)] for r in w.head(10).itertuples()]
+            o["holdings"] = [[r.Symbol, str(r.Company)[:40], round(float(r.pct), 2), r.Symbol + ".NS"] for r in w.head(10).itertuples()]
             o["top10"] = round(float(w.head(10)["pct"].sum()), 1)
             sec = w.groupby("Industry")["pct"].sum().sort_values(ascending=False)
             o["sectors"] = [[k, round(float(v), 1)] for k, v in sec.head(6).items()]
