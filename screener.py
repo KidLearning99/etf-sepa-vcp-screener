@@ -30,6 +30,7 @@ import etf_meta
 import asx_report
 import india_amfi
 import india_index
+import issuer_holdings
 import grading
 
 MELBOURNE = ZoneInfo("Australia/Melbourne")
@@ -1318,6 +1319,13 @@ def run_market(m, ratings_ext):
     # Fund data
     amfi, nse = ({}, {})
     idx_map, idx_data = {}, {}
+    iss = {}
+    if m == "AU":
+        try:
+            iss = issuer_holdings.load({r["_ticker_raw"]: uni.get(r["_ticker_raw"], {}).get("name") or r.get("name") or ""
+                                        for r in rows if uni.get(r["_ticker_raw"], {}).get("kind") != "LIV"})
+        except Exception as ex_:
+            print(f"AU: issuer holdings failed: {type(ex_).__name__}: {ex_}")
     if m == "IN":
         amfi, nse = india_amfi.load(), nse_etf_stats()
         try:
@@ -1426,6 +1434,15 @@ def run_market(m, ratings_ext):
         for k in ("holdings", "top10", "assetMix", "sectors", "turnover", "catExpense", "beta3y", "description", "valuation", "credit"):
             if y.get(k) is not None:
                 e[k] = y[k]
+        ih = iss.get(c)
+        if ih:                                            # the issuer's own file beats Yahoo's copy
+            e["holdings"], e["top10"] = ih["holdings"], ih["top10"]
+            if ih.get("sectors"):
+                e["sectors"] = ih["sectors"]
+            if ih.get("assetMix"):
+                e["assetMix"] = ih["assetMix"]
+            e["holdingsNote"] = (f"Holdings from the issuer's own published file ({ih['source']})" + (f" as at {ih['asOf']}" if ih.get("asOf") else "")
+                                 + (f" ({ih['n']} positions)." if ih.get("n") and not ih.get("topOnly") else " (top holdings only)."))
         if m == "US":
             e["ret3yAnn"], e["ret5yAnn"] = y.get("ret3yAnn"), y.get("ret5yAnn")
         e["yield"] = e.pop("yield_", None)
