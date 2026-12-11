@@ -41,6 +41,7 @@ CSS = """
 .ffacts .fr{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid #ffffff08;font-size:10.5px}
 .ffacts .fr span{color:var(--muted);flex:none}
 .ffacts .fr b{color:#e8f0fe;text-align:right;font-weight:600;min-width:0;overflow-wrap:anywhere}
+@media(max-width:760px){.drow>td{padding:6px 0!important}.drow .dpanel{position:sticky;left:0;width:calc(100vw - 30px);max-width:calc(100vw - 30px);box-sizing:border-box;padding:8px!important;margin:0!important;grid-template-columns:1fr!important}.drow .dpanel>*{min-width:0;max-width:100%}.egrid{grid-template-columns:1fr}.ecard.ewide{grid-column:auto}}
 .mnav{display:flex;gap:6px;flex-wrap:wrap}
 .mnav a{font-size:11px;padding:3px 9px;border-radius:12px;border:1px solid var(--border);color:var(--muted);text-decoration:none}
 .mnav a.on{color:#e8f0fe;border-color:#3b82f6;background:#3b82f61a}
