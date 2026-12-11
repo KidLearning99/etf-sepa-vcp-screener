@@ -53,6 +53,8 @@ function feeLbl(){return MKTC==='AU'?'MER':MKTC==='IN'?'TER':'Expense ratio';}
 
 function portfolioHTML(r){
   var e=_e(r),t=(r.ownGrade||{}).type,o='';
+  if(e.holdingsNote)o+='<div class="rli" style="color:#7d93b2">&#9432; '+_esc(e.holdingsNote)+'</div>';
+  if(!(e.holdings&&e.holdings.length)&&t!=='commodity'&&t!=='crypto')o+=para('<b>Top holdings:</b> not available in the free data for this fund. '+(e.isLiv?'LICs list their top holdings in the monthly NTA report on the ASX announcements page and the company website.':t==='bond'||t==='cash'?'Bond and cash funds hold hundreds of bonds, deposits or bills, so data providers often skip the list; the credit quality and rate sensitivity below (where shown) describe them, and the issuer&#39;s website has the full list.':MKTC==='IN'?'AMFI and NSE do not publish ETF holdings in a form this site can read; the fund&#39;s monthly portfolio disclosure on the AMC website lists them.':'The issuer publishes the full holdings list on its website, usually updated daily for ETFs.'));
   if(e.holdings&&e.holdings.length){
     o+='<div class="rh">Top holdings'+(_num(e.top10)?' &middot; top 10 = '+e.top10.toFixed(1)+'%':'')+'</div>'+e.holdings.map(function(h){return '<div class="eh"><span>'+_esc(h[1])+' <span style="color:#3d5a78">'+_esc(h[0])+'</span></span><span class="ehb"><i style="width:'+Math.min(100,h[2]/Math.max(e.holdings[0][2],1)*100)+'%"></i></span><b>'+h[2].toFixed(1)+'%</b></div>';}).join('');
     o+=para('<b>How to read this:</b> the bigger the top-10 share, the more a handful of companies decide your result. Under 20% is very diversified; over 50% behaves more like a small portfolio of stocks. If you own two ETFs, compare their top holdings (use Compare) - many popular funds overlap heavily.');
@@ -159,6 +161,7 @@ function riskHTML(r){
   var c=RKC[k.level]||'#5a7a9a';
   o+='<div class="rgrade"><span class="tchip" style="color:'+c+';border-color:'+c+'66">'+(k.level||'-')+' risk</span><div><b>Could this ETF fail or close?</b></div></div>';
   var li=function(arr,title){if(!arr||!arr.length)return '';return '<div class="rh">'+title+'</div>'+arr.map(function(x){return '<div class="rli"><span style="color:'+RKC[x[0]==='high'?'High':x[0]==='medium'?'Medium':'Low']+'">&#9679;</span> '+_esc(x[1])+'</div>';}).join('');};
+  var ow=r.own||{};if(ow.code)o+='<div class="rh">If the fund company goes bust</div><div class="rli">'+ownBadge(ow.code)+' '+_esc(ow.why||'')+'</div>'+para('<b>How your units stay valid:</b> '+_esc(ow.after||''))+para('<b>What this does not protect against:</b> the assets themselves falling in value, fraud, or a forced wind-up selling at a bad time (which also triggers a capital gain or loss for tax). Separately, if your <i>broker</i> fails, units held in your own name (CHESS-sponsored on the ASX, demat in India) are still yours; units held in a broker&#39;s pooled custody depend on that broker&#39;s records.');
   o+=li(k.closure,'Closure risk')+li(k.structural,'Structural risks')+li(k.loss,'Price-fall risk');
   if(!(k.closure||[]).length&&!(k.structural||[]).length)o+=para('No closure or structural warning signs: the fund is large enough, trades normally and uses a plain structure.');
   o+='<details class="ec-w"><summary>How an ETF can &ldquo;go broke&rdquo; - and what happens to your money</summary>'+
@@ -183,10 +186,11 @@ function taxHTML(r){
 
 function reportCard(r){
   var g=r.ownGrade||{},o='';
-  var chips=[['Own',gbadge(g.grade)],['Income',gbadge((r.incomeGrade||{}).grade)],['Buy timing',tmChip((r.timing||{}).code)],['Rotation',gbadge((r.rotation||{}).grade)],['Risk','<span class="tchip" style="color:'+(RKC[(r.risk||{}).level]||'#5a7a9a')+'">'+((r.risk||{}).level||'-')+'</span>'],['Minervini (minor)',r.decision&&r.decision.action?'<span class="tchip">'+r.decision.action+'</span>':'-']];
+  var chips=[['Own',gbadge(g.grade)],['Income',gbadge((r.incomeGrade||{}).grade)],['Buy timing',tmChip((r.timing||{}).code)],['Rotation',gbadge((r.rotation||{}).grade)],['Risk','<span class="tchip" style="color:'+(RKC[(r.risk||{}).level]||'#5a7a9a')+'">'+((r.risk||{}).level||'-')+'</span>'],['If issuer fails',ownBadge((r.own||{}).code||GS(r).ow)],['Minervini (minor)',r.decision&&r.decision.action?'<span class="tchip">'+r.decision.action+'</span>':'-']];
   o+='<div class="rcard"><div class="rc-left">'+gbadge(g.grade,true)+'<div class="rc-sc">'+(g.score!=null?g.score:'-')+'<span>/100</span></div></div><div class="rc-right">'+
     '<div class="rc-t">'+_esc(r.ticker)+' &middot; '+_esc(r.name)+'</div><div class="rc-s">'+_esc(g.typeLabel||'')+' rules &middot; '+_esc(_e(r).segment||'')+(g.provisional?' &middot; <b style="color:#ff9f43">provisional</b>':'')+'</div>'+
     '<div class="rc-chips">'+chips.map(function(c){return '<div><span>'+c[0]+'</span>'+c[1]+'</div>';}).join('')+'</div></div></div>';
+  o+=keyPoints(r)+'<div class="rh">Why this grade</div>';
   o+=(g.parts||[]).map(function(p){return '<div class="prow"><span>'+p.name+'</span>'+bar(p.pts,p.max)+'<b>'+Math.round(p.pts)+'/'+p.max+'</b><em>'+_esc(p.why)+(p.how?' <details class="ec-w inl"><summary>rule</summary>'+_esc(p.how)+'</details>':'')+'</em></div>';}).join('');
   (g.caps||[]).forEach(function(c){o+='<div class="rli" style="color:#ff9f43">&#9888; '+_esc(c)+'</div>';});
   (g.notes||[]).forEach(function(c){o+='<div class="rli" style="color:#7d93b2">&#9432; '+_esc(c)+'</div>';});
@@ -238,6 +242,21 @@ function priceHTML(r){
   return o;
 }
 
+var OWNL={ring:['Ring-fenced','#00d084','Your share of the assets is held for you, separate from the issuer'],ring_cp:['Ring-fenced + counterparty','#7bd88f','Assets held for you, but some return relies on swap/futures counterparties'],lic:['Company-owned','#7bd88f','You own shares in the company that owns the portfolio'],backed:['Issuer-backed claim','#ff9f43','A claim on the issuer, backed by assets or a guarantee'],iou:['Unsecured IOU','#ff4757','A debt promise from the issuer - lost if it fails']};
+function ownBadge(code){var o=OWNL[code];if(!o)return '-';return '<span class="ownb" style="color:'+o[1]+';border-color:'+o[1]+'66">&#x1F6E1; '+o[0]+'</span>';}
+function keyPoints(r){
+  var g=r.ownGrade||{},G=GS(r),ow=r.own||{},d=r.dist||{},tm=r.timing||{},k=r.risk||{},x=r.px,o=[];
+  var oc=ow.code||G.ow,ol=OWNL[oc];
+  if(ol)o.push('<b>If the issuer goes bust:</b> '+ownBadge(oc)+' '+ol[2]+'. '+(ow.why?_esc(ow.why):'')+
+    (ow.after?' <details class="ec-w inl"><summary>how your units stay valid</summary>'+_esc(ow.after)+'</details>':''));
+  if(g.grade)o.push('<b>Grade '+g.grade+'</b> ('+g.score+'/100) under the '+_esc(g.typeLabel||'')+' rules'+(g.provisional?', provisional':'')+'.');
+  if(_num(d.ttmYield))o.push('<b>Income:</b> paid '+d.ttmYield.toFixed(2)+'% over the last 12 months'+((r.incomeGrade||{}).grade?', reliability '+r.incomeGrade.grade:'')+'.');
+  if(tm.signal)o.push('<b>Buy timing:</b> '+_esc(tm.signal)+'.');
+  if(k.level)o.push('<b>Closure / failure risk:</b> '+k.level+'.');
+  if(x)o.push('<b>Price:</b> '+_pfmt(x.last)+' ('+_pct(x.chg)+' on the day), 52-week range '+_pfmt(x.lo52)+' &ndash; '+_pfmt(x.hi52)+'.');
+  return o.length?'<div class="kp"><h4>&#x1F4CC; Key points</h4><ul>'+o.map(function(t){return '<li>'+t+'</li>';}).join('')+'</ul></div>':'';
+}
+
 function etfReport(r){
   return '<div class="report">'+reportCard(r)+
     sec('&#128178; Price now and over the year','52-week range, past prices, price vs total return',priceHTML(r),true)+
@@ -264,7 +283,7 @@ function render(){
     if(!lev&&!sec&&!q&&G.t==='leveraged')return false;
     var g=(G.g||'').charAt(0);
     switch(ETF_F){case 'A':case 'B':case 'C':if(g!==ETF_F)return false;break;case 'DF':if(g!=='D'&&g!=='F')return false;break;
-      case 'buy':if(G.tm!=='buy'&&G.tm!=='accumulate')return false;break;case 'avoid':if(G.tm!=='avoid')return false;break;
+      case 'buy':if(G.tm!=='buy'&&G.tm!=='accumulate')return false;break;case 'avoid':if(G.tm!=='avoid')return false;break;case 'safe':if(['ring','ring_cp','lic'].indexOf(G.ow)<0)return false;break;case 'iou':if(G.ow!=='iou'&&G.ow!=='backed')return false;break;
       case 'income':if(!G.ig||'AB'.indexOf(G.ig.charAt(0))<0||!(G.y>=3))return false;break;case 'cmdty':if(G.t!=='commodity')return false;break;case 'lic':if(G.t!=='lic')return false;break;
       case 'mv':if(!r.decision||(r.decision.action!=='BUY'&&r.decision.action!=='ALERT'))return false;break;}
     return true;});

@@ -568,3 +568,72 @@ def distributions(hist, price, segment, typ):
     except Exception:
         pass
     return out
+
+
+# ── Who owns the assets if the issuer fails? ──────────────────────────────────
+OWN_LEVELS = {
+    "ring": ("Ring-fenced", "#00d084", 3),
+    "ring_cp": ("Ring-fenced, with counterparty exposure", "#7bd88f", 2),
+    "lic": ("Company-owned (you own shares)", "#7bd88f", 2),
+    "backed": ("Issuer claim backed by assets", "#ff9f43", 1),
+    "iou": ("Unsecured IOU from the issuer", "#ff4757", 0),
+}
+
+AFTER_FAIL = {
+    "AU": ("An ASX ETF is a registered managed investment scheme. The issuer (the 'responsible entity') holds the assets on trust for unitholders through an independent custodian, "
+           "separate from its own money, so the issuer's creditors cannot touch them. If the issuer collapses, a replacement responsible entity is appointed (by a unitholder vote, ASIC or a court) "
+           "and the fund carries on, or the fund is wound up: the assets are sold and the cash is paid out to unitholders in proportion to their units. Your units sit in your own name on CHESS "
+           "(your HIN), so they stay valid the whole time; trading may be suspended while it is sorted out, so the risk is a wait and selling at whatever the assets are then worth, not losing the units."),
+    "US": ("A US ETF is its own legal entity (an investment company or trust) with its own board and an independent custodian bank holding the assets. The fund company (the adviser) does not own "
+           "them. If the adviser fails, the board hires a new adviser or liquidates the fund and pays holders the net asset value. Your shares stay valid at your broker; if the broker itself fails, "
+           "US accounts are covered by SIPC (up to US$500,000) for missing securities."),
+    "IN": ("An Indian ETF is a mutual-fund scheme under SEBI rules: a trust whose trustees are separate from the fund house (AMC), with assets held by an independent custodian. If the AMC fails, "
+           "the trustees transfer the scheme to another AMC or wind it up and pay unitholders the NAV. Your units sit in your demat account in your name, so they remain valid."),
+}
+
+
+def ownership(r):
+    """How safe your claim on the assets is if the fund company goes bust."""
+    e, m = r["etf"], r["etf"].get("market")
+    name = e.get('name') or r.get('name') or ''
+    nm = f"{name} {e.get('category') or ''}"
+    typ = (r.get("ownGrade") or {}).get("type")
+    st = (e.get("structure") or "").upper()
+    if re.search(r"\bETNs?\b|exchange[- ]traded note|\bipath\b|\bnotes?\b(?!.*fund)", nm, re.I) and not re.search(r"treasury|bill", nm, re.I):
+        code, why = "iou", ("This is an exchange-traded note (ETN): a debt promise from the bank that issued it, not a fund that owns assets. If that bank fails, holders are unsecured creditors "
+                            "and can lose most or all of their money, even if the index it tracks is fine.")
+    elif e.get("isLiv"):
+        code, why = "lic", ("You own shares in a company (LIC) or units in a trust (LIT) that owns the portfolio. The investment manager is only hired to run it and never owns the assets, so if the "
+                            "manager fails the board appoints a new one. Anything the company has borrowed ranks ahead of shareholders, and the share price can still trade below the value of the assets.")
+    elif m == "AU" and st == "SP":
+        if re.search(r"perth mint|pmgold", nm, re.I):
+            code, why = "backed", ("Not a fund: each unit is a claim on gold held by the Perth Mint, and the Perth Mint's obligations are guaranteed by the Western Australian Government. "
+                                   "The safety rests on that guarantee rather than on assets held in trust for you.")
+        else:
+            code, why = "backed", ("Listed as a structured product: a security issued by the provider and backed by metal held for it by a custodian, rather than a trust that owns assets for you. "
+                                   "Check the product disclosure statement for whether the metal is allocated (specific bars) and whether holders have security over it.")
+    elif typ in ("leveraged", "currency") or re.search(r"synthetic|swap|futures|\bbear\b|inverse|geared|leveraged|\b[23]x\b|\bvix\b|volatility index", name, re.I) or (
+            typ == "commodity" and not re.search(r"physical|bullion|trust|shares|bees|gold etf|silver etf|perth mint|pmgold", name, re.I)):
+        code, why = "ring_cp", ("The fund's assets (mostly cash and collateral) are held for you separately from the issuer, but part of the return comes from swaps or futures contracts with banks "
+                                "or exchanges. If a counterparty failed, the fund could lose part of the value owed under that contract - rules require collateral, which limits the loss.")
+    elif typ == "crypto":
+        code, why = "ring", ("The fund owns the coins for you through a regulated custodian, separately from the issuer. The extra risk is custody itself (theft or a custodian failure), "
+                             "which the custodian's insurance and cold storage are meant to cover.")
+    elif typ == "commodity":
+        code, why = "ring", ("A physically backed trust: the metal is held in a vault by a custodian for the fund, not on the issuer's balance sheet.")
+    else:
+        code, why = "ring", ("The fund owns the shares, bonds or cash directly, held by an independent custodian on behalf of unitholders and kept separate from the issuer's own money.")
+    lbl, col, rank = OWN_LEVELS[code]
+    return {"code": code, "label": lbl, "color": col, "rank": rank, "why": why, "after": AFTER_FAIL.get(m, "")}
+
+
+def apply_ownership_cap(g, own):
+    """Prioritise funds whose assets belong to unitholders: issuer-backed products are capped
+    at A- (84) so a ring-fenced fund with the same score ranks ahead. ETNs are already capped at C."""
+    if not g or g.get("score") is None or not own or own.get("code") != "backed":
+        return g
+    if g["score"] > 84:
+        g["score"] = 84
+        g["grade"] = letter(84)
+        g.setdefault("caps", []).append("Issuer-backed product, not assets held in trust for you - capped at A- so funds whose assets belong to unitholders rank first.")
+    return g

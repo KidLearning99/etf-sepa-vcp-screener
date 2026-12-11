@@ -16,7 +16,7 @@ import dash_base
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HEAVY = ("tech", "decision", "ohlcv", "ichimoku", "patterns", "analysis", "candleSignals", "revQuarters",
-         "ownGrade", "incomeGrade", "rotation", "risk", "timing", "dist", "quality", "px")
+         "ownGrade", "incomeGrade", "rotation", "risk", "timing", "dist", "quality", "px", "own")
 MELB = ZoneInfo("Australia/Melbourne")
 
 CSS = """
@@ -91,6 +91,7 @@ details.minor>summary{cursor:pointer;padding:10px 12px;font-weight:800;font-size
 .gcard .h{display:flex;justify-content:space-between;align-items:center}.gcard .t{font-family:'JetBrains Mono',monospace;font-weight:800;color:#e8f0fe}
 .gcard .n{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:2px 0 4px}
 .gcard .w{font-size:10px;color:#9fb3cc;line-height:1.45}
+.kp{background:#0b1322;border:1px solid #1a2740;border-radius:10px;padding:10px 12px;margin:10px 0}.kp h4{margin:0 0 6px;font-size:13px}.kp li{font-size:12.5px;line-height:1.6;color:#c9d6e8;margin-bottom:4px}.kp ul{margin:0;padding-left:18px}.ownb{display:inline-block;font-size:10.5px;font-weight:800;border:1px solid;border-radius:10px;padding:1px 8px}
 .tpx{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#c9d6e8;margin-top:1px}.tpx .gn{color:#00d084}.tpx .rd{color:#ff4757}.tpx .gy{color:#7d93b2}
 .gcard .px{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:800;margin-bottom:3px}.gcard .px span{font-size:10.5px;margin-left:4px}.gcard .px i{display:block;font-style:normal;font-weight:500;font-size:9.5px;color:var(--muted)}
 .pxh{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}.pxh div{background:#0e1829;border-radius:8px;padding:8px 10px}.pxh span{display:block;font-size:10px;color:#7d93b2}.pxh b{font-family:'JetBrains Mono',monospace;font-size:17px}.pxh em{display:block;font-style:normal;font-size:10px;color:#7d93b2}
@@ -117,7 +118,7 @@ def summary(r):
     g, ig, tm, ro, rk, d = (r.get(k) or {} for k in ("ownGrade", "incomeGrade", "timing", "rotation", "risk", "dist"))
     return {"g": g.get("grade"), "s": g.get("score"), "t": g.get("type"), "tl": g.get("typeLabel"), "ig": ig.get("grade"),
             "is": ig.get("score"), "y": d.get("ttmYield"), "tm": tm.get("code"), "rot": ro.get("grade"), "rs2": ro.get("score"),
-            "rk": rk.get("level")}
+            "rk": rk.get("level"), "ow": (r.get("own") or {}).get("code")}
 
 
 def _gb(g, big=False):
@@ -142,7 +143,7 @@ def _cur(r):
 
 def grade_sections(data, cfg, label):
     ok = [r for r in data if r.get("ownGrade") and r["ownGrade"].get("score") is not None]
-    plain = [r for r in ok if r["ownGrade"]["type"] != "leveraged"]
+    plain = [r for r in ok if r["ownGrade"]["type"] != "leveraged" and (r.get("own") or {}).get("code") != "iou"]
     cur = cfg.get("cur", "$")
     def fee(r):
         e = r["etf"].get("expense")
@@ -270,7 +271,7 @@ def build(data, market="US", cfg=None, meta=None):
             r["p52"] = [r["px"]["lo52"], r["px"]["hi52"]]
         hv = {k: r.pop(k) for k in HEAVY if k in r}
         e = r.get("etf") or {}
-        for k in ("holdings", "sectors", "assetMix"):
+        for k in ("holdings", "sectors", "assetMix", "holdingsNote"):
             if k in e:
                 hv.setdefault("_etf", {})[k] = e.pop(k)
         hv["ohlcv"] = hv.get("ohlcv") or []
@@ -360,6 +361,8 @@ def build(data, market="US", cfg=None, meta=None):
                f'<button class="fbtn efb" onclick="setEF(\'income\',this)">&#x1F4B0; Income 3%+</button>'
                f'<button class="fbtn efb" onclick="setEF(\'cmdty\',this)">&#x1F947; Commodities</button>'
                + (f'<button class="fbtn efb" onclick="setEF(\'lic\',this)">&#x1F3E2; LICs / LITs</button>' if market == "AU" else '') +
+               f'<button class="fbtn efb" onclick="setEF(\'safe\',this)" title="Assets held for unitholders, separate from the issuer" style="color:#00d084">&#x1F6E1; Ring-fenced ({sum(1 for r in data if (r.get("own") or {}).get("code") in ("ring", "ring_cp", "lic"))})</button>'
+               f'<button class="fbtn efb" onclick="setEF(\'iou\',this)" title="ETNs and issuer-backed products" style="color:#ff9f43">&#x26A0; Issuer IOU / backed ({sum(1 for r in data if (r.get("own") or {}).get("code") in ("iou", "backed"))})</button>'
                f'<button class="fbtn efb" onclick="setEF(\'avoid\',this)">&#x26D4; Downtrend</button>'
                f'<button class="fbtn efb" onclick="setEF(\'mv\',this)" title="Minor strategy">&#x1F4C8; Minervini setups</button>'
                f'<div class="tsep"></div>'

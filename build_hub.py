@@ -249,7 +249,7 @@ def build(results, markets, failed=None, examples=None):
                       f'<span class="ts" style="color:{c};font-family:JetBrains Mono;font-weight:800">{g}</span></a>')
         return "".join(li) or '<div class="tn">None right now</div>'
     def plainrows(m):
-        return [r for r in results[m][0] if r.get("ownGrade") and r["ownGrade"].get("score") is not None and r["ownGrade"]["type"] != "leveraged"]
+        return [r for r in results[m][0] if r.get("ownGrade") and r["ownGrade"].get("score") is not None and r["ownGrade"]["type"] != "leveraged" and (r.get("own") or {}).get("code") != "iou"]
     def per_seg(rows, n):
         seen, a, b = set(), [], []
         for r in rows:

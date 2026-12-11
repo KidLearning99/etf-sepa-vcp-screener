@@ -29,6 +29,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import etf_meta
 import asx_report
 import india_amfi
+import india_index
 import grading
 
 MELBOURNE = ZoneInfo("Australia/Melbourne")
@@ -909,56 +910,92 @@ def yahoo_fund(sym, want_holdings=True):
         if sp < 5 and abs((ask + bid) / 2 / pc - 1) < 0.05:  # ignore quotes from a different session
             f["spread"] = round(sp, 3)
     f["quoteType"] = inf.get("quoteType")
-    if want_holdings and inf.get("quoteType") == "ETF":
+    if want_holdings and inf.get("quoteType") not in ("EQUITY", "MUTUALFUND", "INDEX"):
+        f.update(fund_extras(t))
+    return {k: v for k, v in f.items() if v is not None}
+
+
+def _retry(fn, tries=3):
+    for k in range(tries):
         try:
-            fd = t.funds_data
-            th = fd.top_holdings
-            if th is not None and len(th):
-                hl = []
-                for sym2, row in th.head(10).iterrows():
-                    hl.append([str(sym2), str(row.get("Name", sym2))[:40], round(float(row.get("Holding Percent", 0)) * 100, 2)])
-                f["holdings"] = hl
-                f["top10"] = round(sum(h[2] for h in hl), 1)
-            ac = fd.asset_classes or {}
-            f["assetMix"] = {k.replace("Position", ""): round(float(v) * 100, 1) for k, v in ac.items() if v and float(v) > 0.005}
-            sw = fd.sector_weightings or {}
-            f["sectors"] = sorted([[k.replace("_", " ").title(), round(float(v) * 100, 1)] for k, v in sw.items() if v and float(v) > 0.005],
-                                  key=lambda x: -x[1])[:6]
+            return fn()
+        except Exception as e:
+            msg = f"{type(e).__name__} {e}"
+            if "No Fund data" in msg or "404" in msg:
+                return None
+            time.sleep((8 if ("Rate" in msg or "Too Many" in msg) else 2) * (k + 1) + random.random())
+    return None
+
+
+def fund_extras(t):
+    """Holdings, sector and asset mix, valuation, credit and operations from Yahoo's fund
+    data. Each part is fetched on its own so one failure does not lose the rest."""
+    f = {}
+    fd = _retry(lambda: t.funds_data)
+    if fd is None:
+        return f
+    th = _retry(lambda: fd.top_holdings)
+    if th is not None and len(th):
+        hl = []
+        for sym2, row in th.head(10).iterrows():
             try:
-                f["description"] = (fd.description or "").strip()[:1200] or None
+                hl.append([str(sym2), str(row.get("Name", sym2))[:40], round(float(row.get("Holding Percent", 0)) * 100, 2)])
             except Exception:
                 pass
-            try:
-                eh = fd.equity_holdings
-                if eh is not None and len(eh.columns):
-                    col = eh.columns[0]
-                    val = {}
-                    for k, kk in (("Price/Earnings", "pe"), ("Price/Book", "pb"), ("Price/Sales", "ps"), ("Price/Cashflow", "pcf")):
-                        x = eh.loc[k, col] if k in eh.index else None
-                        if x is not None and x == x and float(x) > 0.001:
-                            val[kk] = round(1 / float(x), 1)     # Yahoo stores the inverse (earnings yield etc.)
-                    if val:
-                        f["valuation"] = val
-            except Exception:
-                pass
-            try:
-                br = fd.bond_ratings or {}
-                cr = {k: round(float(v), 4) for k, v in br.items() if v and float(v) > 0.001}
-                if sum(cr.values()) > 0.5:
-                    f["credit"] = cr
-            except Exception:
-                pass
-            ops = fd.fund_operations
-            if ops is not None and len(ops.columns):
-                col = ops.columns[0]
-                to = ops.loc["Annual Holdings Turnover", col] if "Annual Holdings Turnover" in ops.index else None
-                if to is not None and to == to:
-                    f["turnover"] = round(float(to) * 100, 1)
-                catexp = ops.loc["Annual Report Expense Ratio", "Category Average"] if "Category Average" in ops.columns and "Annual Report Expense Ratio" in ops.index else None
-                if catexp is not None and catexp == catexp and float(catexp) > 0:
-                    f["catExpense"] = round(float(catexp) * 100, 3)
-        except Exception:
-            pass
+        if hl:
+            f["holdings"] = hl
+            f["top10"] = round(sum(h[2] for h in hl), 1)
+    try:
+        ac = fd.asset_classes or {}
+        mix = {k.replace("Position", ""): round(float(v) * 100, 1) for k, v in ac.items() if v and float(v) > 0.005}
+        if mix:
+            f["assetMix"] = mix
+    except Exception:
+        pass
+    try:
+        sw = fd.sector_weightings or {}
+        sec = sorted([[k.replace("_", " ").title(), round(float(v) * 100, 1)] for k, v in sw.items() if v and float(v) > 0.005],
+                     key=lambda x: -x[1])[:6]
+        if sec:
+            f["sectors"] = sec
+    except Exception:
+        pass
+    try:
+        f["description"] = (fd.description or "").strip()[:1200] or None
+    except Exception:
+        pass
+    try:
+        eh = fd.equity_holdings
+        if eh is not None and len(eh.columns):
+            col = eh.columns[0]
+            val = {}
+            for k, kk in (("Price/Earnings", "pe"), ("Price/Book", "pb"), ("Price/Sales", "ps"), ("Price/Cashflow", "pcf")):
+                x = eh.loc[k, col] if k in eh.index else None
+                if x is not None and x == x and float(x) > 0.001:
+                    val[kk] = round(1 / float(x), 1)     # Yahoo stores the inverse (earnings yield etc.)
+            if val:
+                f["valuation"] = val
+    except Exception:
+        pass
+    try:
+        br = fd.bond_ratings or {}
+        cr = {k: round(float(v), 4) for k, v in br.items() if v and float(v) > 0.001}
+        if sum(cr.values()) > 0.5:
+            f["credit"] = cr
+    except Exception:
+        pass
+    try:
+        ops = fd.fund_operations
+        if ops is not None and len(ops.columns):
+            col = ops.columns[0]
+            to = ops.loc["Annual Holdings Turnover", col] if "Annual Holdings Turnover" in ops.index else None
+            if to is not None and to == to:
+                f["turnover"] = round(float(to) * 100, 1)
+            catexp = ops.loc["Annual Report Expense Ratio", "Category Average"] if "Category Average" in ops.columns and "Annual Report Expense Ratio" in ops.index else None
+            if catexp is not None and catexp == catexp and float(catexp) > 0:
+                f["catExpense"] = round(float(catexp) * 100, 3)
+    except Exception:
+        pass
     return {k: v for k, v in f.items() if v is not None}
 
 
@@ -1224,8 +1261,20 @@ def run_market(m, ratings_ext):
 
     # Fund data
     amfi, nse = ({}, {})
+    idx_map, idx_data = {}, {}
     if m == "IN":
         amfi, nse = india_amfi.load(), nse_etf_stats()
+        try:
+            for r in rows:
+                c = r["_ticker_raw"]
+                u = uni.get(c, {})
+                a = india_amfi.lookup(amfi, u.get("isin", "")) if amfi else {}
+                hit = india_index.match(a.get("benchmark"), u.get("name"), a.get("schemeName"), c)
+                if hit:
+                    idx_map[c] = hit
+            idx_data = india_index.load({f: lbl for f, lbl in idx_map.values()})
+        except Exception as ex_:
+            print(f"IN: index holdings failed: {type(ex_).__name__}: {ex_}")
     fund = {}
     if m in ("US", "AU"):
         with ThreadPoolExecutor(max_workers=6) as ex:
@@ -1237,6 +1286,29 @@ def run_market(m, ratings_ext):
                     fund[futs[f]] = {}
                 if n % 200 == 0:
                     print(f"  {m} fund data {n}/{len(rows)}")
+        # Second pass for funds whose holdings were lost to rate limits
+        miss = [c for c, f in fund.items() if "holdings" not in f and f.get("quoteType") not in ("EQUITY", "MUTUALFUND")]
+        got, t0 = 0, time.time()
+        print(f"  {m} holdings missing for {len(miss)}/{len(fund)}, retrying")
+        def _again(c):
+            time.sleep(0.5 + random.random())
+            return c, fund_extras(yf.Ticker(ysym[c]))
+        with ThreadPoolExecutor(max_workers=3) as ex:
+            futs = [ex.submit(_again, c) for c in miss]
+            for f in as_completed(futs):
+                try:
+                    c, x = f.result()
+                except Exception:
+                    continue
+                if x.get("holdings"):
+                    got += 1
+                for k, v in x.items():
+                    fund[c].setdefault(k, v)
+                if time.time() - t0 > 1200:
+                    for ff in futs:
+                        ff.cancel()
+                    break
+        print(f"  {m} holdings recovered for {got} more funds")
 
     out = []
     for r in rows:
@@ -1288,6 +1360,13 @@ def run_market(m, ratings_ext):
             st = nse.get(c)
             if st:
                 e["nseUnderlying"] = st.get("assets")
+            ix = idx_data.get((idx_map.get(c) or ("",))[0])
+            if ix:
+                for k in ("holdings", "top10", "sectors"):
+                    if ix.get(k):
+                        e[k] = ix[k]
+                e["holdingsNote"] = (f"Members of the {ix['label']} index ({ix['members']} companies), which this fund tracks; "
+                                     f"{ix['approx']} - the real index uses free-float weights and the fund's own factsheet has the exact figures.")
         for k in ("holdings", "top10", "assetMix", "sectors", "turnover", "catExpense", "beta3y", "description", "valuation", "credit"):
             if y.get(k) is not None:
                 e[k] = y[k]
@@ -1384,6 +1463,8 @@ def run_market(m, ratings_ext):
     for r in out:
         r["rotation"] = grading.rotation(r, seg_strength)
         r["risk"] = grading.failure_risk(r, usd)
+        r["own"] = grading.ownership(r)
+        r["ownGrade"] = grading.apply_ownership_cap(r["ownGrade"], r["own"])
     from collections import Counter
     print(f"{m}: grades " + str(sorted(Counter(r["ownGrade"]["grade"] for r in out).items(), key=lambda x: str(x[0]))))
 
@@ -1405,6 +1486,7 @@ def run_market(m, ratings_ext):
                          "g": r["ownGrade"]["grade"], "gs": r["ownGrade"]["score"], "ig": r["incomeGrade"].get("grade"),
                          "y": r["dist"].get("ttmYield"), "tm": r["timing"].get("code"), "rot": r["rotation"].get("grade"),
                          "fee": r["etf"].get("expense"),
+                         "ow": (r.get("own") or {}).get("code"),
                          "act": (r.get("decision") or {}).get("action")})
         else:
             u = uni.get(c, {})
