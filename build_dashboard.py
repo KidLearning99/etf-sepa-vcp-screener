@@ -144,9 +144,9 @@ def grade_sections(data, cfg, label):
             seen.add(r["etf"]["segment"])
         return (a + b)[:n]
     top = pick(plain, lambda r: -r["ownGrade"]["score"], 12)
-    inc = pick([r for r in plain if r["incomeGrade"].get("grade") and r["ownGrade"]["score"] >= 65],
+    inc = pick([r for r in plain if r["incomeGrade"].get("grade") and r["ownGrade"]["score"] >= 70],
                lambda r: (-(r["incomeGrade"]["score"] or 0), -(r["dist"].get("ttmYield") or 0)), 9)
-    buy = pick([r for r in plain if r["ownGrade"]["score"] >= 75 and r["timing"].get("code") in ("buy", "accumulate")],
+    buy = pick([r for r in plain if r["ownGrade"]["score"] >= 80 and r["timing"].get("code") in ("buy", "accumulate")],
                lambda r: (r["timing"]["code"] != "buy", -r["ownGrade"]["score"]), 9)
     cmd = pick([r for r in plain if r["ownGrade"]["type"] == "commodity" or r["etf"]["segment"] == "Gold miners"],
                lambda r: -r["ownGrade"]["score"], 9)

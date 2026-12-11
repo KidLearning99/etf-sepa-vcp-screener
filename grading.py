@@ -18,8 +18,8 @@ Every number below is published on the site's "How the grades work" page.
 import math
 import re
 
-LETTERS = [(90, "A+"), (85, "A"), (80, "A-"), (75, "B+"), (70, "B"), (65, "B-"),
-           (60, "C+"), (55, "C"), (50, "C-"), (40, "D"), (0, "F")]
+LETTERS = [(92, "A+"), (88, "A"), (84, "A-"), (80, "B+"), (75, "B"), (70, "B-"),
+           (65, "C+"), (60, "C"), (55, "C-"), (45, "D"), (0, "F")]
 
 
 def letter(score):
@@ -307,13 +307,13 @@ def own_grade(r, usd):
         nm = (e.get("name") or "")
         if re.search(r"\bETN\b|exchange[- ]traded note", nm, re.I):
             caps.append("This is an ETN - an unsecured IOU from the issuing bank, not a fund that owns assets. Capped at C because you carry the bank's credit risk.")
-            score = min(score, 59)
+            score = min(score, 62)
         if age is not None and age < 1:
             caps.append("Less than a year old - too new to earn more than a B.")
-            score = min(score, 72)
+            score = min(score, 77)
         if aum_usd is not None and aum_usd < 10e6:
             caps.append("Under US$10M in the fund - high risk of being closed, capped at C-.")
-            score = min(score, 52)
+            score = min(score, 57)
         if coverage < 60:
             notes.append(f"Only {coverage} of 100 points had data, so this grade is provisional.")
     return {"type": typ, "typeLabel": TYPE_LABEL[typ], "score": score, "grade": letter(score), "parts": parts,
@@ -358,12 +358,12 @@ def income_grade(r):
     score = round(got / mx * 100) if mx else None
     flags = []
     if score is not None and yrs < 2:
-        score = min(score, 72)
+        score = min(score, 77)
         flags.append("Less than two full years of payments - too short a record to call the income reliable, capped at B.")
     if target:
         flags.append("Option or target-income fund: much of the payout comes from selling options and may include return of capital (your own money handed back). The headline rate is not the same as income earned.")
     if y >= 8 and (d.get("sustain") or 1) < 0.6:
-        score = min(score or 0, 59)
+        score = min(score or 0, 69)
         flags.append(f"Yield of {y:.1f}% while the unit price kept falling - a classic yield trap, capped at C+.")
     if d.get("rate") and d.get("ttmYield") and d["rate"] > d["ttmYield"] * 1.5:
         flags.append(f"Headline distribution rate {d['rate']:.1f}% is far above the {d['ttmYield']:.1f}% actually paid over 12 months - the latest payment was unusually large or the fund has only just started paying.")

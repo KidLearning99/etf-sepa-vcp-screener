@@ -187,8 +187,8 @@ def build(results, markets, failed=None):
             continue
         p = plainrows(m)
         top = per_seg(sorted(p, key=lambda r: -r["ownGrade"]["score"]), 8)
-        inc = per_seg(sorted([r for r in p if r["incomeGrade"].get("grade") and r["ownGrade"]["score"] >= 65], key=lambda r: -(r["incomeGrade"]["score"] or 0)), 8)
-        buy = sorted([r for r in p if r["ownGrade"]["score"] >= 75 and r["timing"].get("code") == "buy"], key=lambda r: -r["ownGrade"]["score"])[:8]
+        inc = per_seg(sorted([r for r in p if r["incomeGrade"].get("grade") and r["ownGrade"]["score"] >= 70], key=lambda r: -(r["incomeGrade"]["score"] or 0)), 8)
+        buy = sorted([r for r in p if r["ownGrade"]["score"] >= 80 and r["timing"].get("code") == "buy"], key=lambda r: -r["ownGrade"]["score"])[:8]
         hd = f'<div class="mh">{flags[m]} {labels[m]}</div>'
         tg.append(f'<div class="tcol">{hd}' + glist(m, top, lambda r: f'{_h.escape(r["etf"]["segment"])} &middot; {r["ownGrade"]["score"]}/100') + '</div>')
         ti.append(f'<div class="tcol">{hd}' + glist(m, inc, lambda r: f'Income {r["incomeGrade"]["grade"]} &middot; {(r["dist"].get("ttmYield") or 0):.1f}% &middot; {(r["dist"].get("freqLabel") or "")}') + '</div>')
@@ -228,7 +228,7 @@ def build(results, markets, failed=None):
               '. <b>Traded per day:</b> ' + ", ".join(f'US${x/1e6:g}M&rarr;{int(y*100)}%' for x, y in G.ADV_USD[:-1]) + '. <b>Spread:</b> ' + pts(G.SPREAD) +
               '. <b>Price vs NAV:</b> ' + pts(G.PD) + '. <b>Top-10 weight:</b> ' + pts(G.TOP10) + '. <b>P/E:</b> ' + ", ".join(f'{x}&rarr;{int(y*100)}%' for x, y in G.PE) +
               '. <b>Return/volatility:</b> ' + ", ".join(f'{x}&rarr;{int(y*100)}%' for x, y in G.SHARPE) + '. <b>Caps:</b> leveraged/inverse F, ETN C, under 1 year B, under US$10M C-. '
-              'Income grade: yield level 30, no cuts 30, stability 15, growth 15, payout earned 10 (capped at C+ for an 8%+ yield with a falling price). '
+              'Income grade: yield level 30, no cuts 30, stability 15, growth 15, payout earned 10 (capped at C+ for an 8%+ yield with a falling price, B with under two years of payments). '
               'Buy timing: 200-day average and its direction, 12-1 month momentum, pullback size against the fund\'s own volatility, RSI. Rotation: RS rank 40, dual momentum 20, trend stack 20, segment strength 20.</p>')
     data = json.dumps({"rows": rows, "pages": pages, "labels": labels, "flags": flags,
                        "have": [m for m in ORDER if m in results]}, separators=(",", ":"))

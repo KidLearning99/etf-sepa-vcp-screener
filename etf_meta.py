@@ -82,7 +82,7 @@ RULES = [
     ("Gold", r"\bgold\b(?! miners)(?!.*miner)|goldbees|goldetf|goldcase|goldiam|bullion"),
     ("Silver & precious metals", r"silver(?! miners)|platinum|palladium|precious metal"),
     ("Oil & energy commodities", r"crude|brent|\bwti\b|oil futures|oil fund|united states oil|natural gas futures|united states natural gas|gasoline|energy commodit|\buso\b|\bung\b"),
-    ("Industrial metals", r"copper(?! miners)(?=.*(futures|physical|fund|etf|metal))|aluminium|aluminum|nickel|zinc|industrial metal|base metal|uranium(?! miners)(?=.*(physical|trust|futures))|battery metals futures"),
+    ("Industrial metals", r"^(?!.*(mining|miners|producers|equit)).*copper(?=.*(futures|physical|fund|etf|metal))|aluminium|aluminum|nickel|zinc|industrial metal|base metal|uranium(?! miners)(?=.*(physical|trust|futures))|battery metals futures"),
     ("Agriculture", r"agricultur(?!.*(producers|companies|business))|\bgrain|wheat|corn\b|soybean|sugar|coffee|cocoa|cattle|livestock|softs"),
     ("Broad commodities", r"commodit(?!y producers)|bloomberg commodity|s&p gsci|diversified commodity|rogers international|commodity strategy|commodity index"),
     ("Currency", r"^(?!.*(hedged|local currency|bond|equity|shares|stock)).*(currency|dollar index|currencyshares|\bfx\b|u\.s\. dollar etf|us dollar etf)"),
@@ -181,7 +181,7 @@ def classify(market, name, category="", underlying="", asx_type=""):
         return _seg("Broad market - Australia")
 
     FI = ("High yield", "Corporate & credit", "Broad bonds", "Government bonds", "Floating rate & short term", "Inflation-linked")
-    is_equity = re.search(r"\b(shares|equit|stock|dividend)", text, re.I) and not re.search(r"bond|credit|loan|debt|treasur|fixed income", text, re.I)
+    is_equity = re.search(r"\b(shares|equit|stock|dividend|midstream|mlp|reit|real estate|infrastructure)", text, re.I) and not re.search(r"bond|credit|loan|debt|treasur|fixed income", text, re.I)
     for seg, rx in RULES:
         if seg in FI and is_equity:
             continue
