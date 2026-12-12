@@ -352,6 +352,22 @@ function etfReport(r){
 // ── Table, filters, sorting (replace the stock screener versions) ──────────
 var ETF_F='all';
 function setEF(f,el){ETF_F=f;document.querySelectorAll('.efb').forEach(function(b){b.classList.toggle('on',b===el);});render();}
+// Search help: say when a filter hides matches, and point to the same fund on another market page.
+function searchNote(q,d){
+  var box=document.getElementById('qnote');
+  if(!box){box=document.createElement('div');box.id='qnote';var sr=document.getElementById('srch');sr.parentNode.insertBefore(box,sr.nextSibling);}
+  if(!q){box.innerHTML='';return;}
+  var all=D.filter(function(r){return r.ticker.toLowerCase().includes(q)||(r.name||'').toLowerCase().includes(q);}).length,h='';
+  if(all>d.length)h+='<div class="qn">'+(all-d.length)+' more fund'+(all-d.length>1?'s match':' matches')+' your search but '+(all-d.length>1?'are':'is')+' hidden by the filters. <button class="fbtn" onclick="clearFilters()">Show all matches</button></div>';
+  box.innerHTML=h;
+  var put=function(){var X=window._XT;if(!X)return;var here={US:'us',AU:'au',IN:'in'},me=MKTC,hits=[];
+    Object.keys(X).forEach(function(m){if(m===me)return;Object.keys(X[m]).forEach(function(t){var n=X[m][t]||'';if(t.toLowerCase()===q||(q.length>=3&&(t.toLowerCase().indexOf(q)===0||n.toLowerCase().indexOf(q)>=0)))hits.push([m,t,n]);});});
+    hits.sort(function(a,b){return (b[1].toLowerCase()===q)-(a[1].toLowerCase()===q);});
+    if(hits.length&&document.getElementById('srch').value.toLowerCase()===q)box.innerHTML=h+'<div class="qn">On other markets: '+hits.slice(0,6).map(function(x){return '<a href="'+here[x[0]]+'.html#t='+encodeURIComponent(x[1])+'"><b>'+_esc(x[1])+'</b> ('+({US:'US',AU:'ASX',IN:'India'}[x[0]])+') '+_esc(x[2].slice(0,34))+'</a>';}).join(' &middot; ')+(hits.length>6?' &middot; +'+(hits.length-6)+' more':'')+'</div>';};
+  if(window._XT)put();else if(!window._XTL){window._XTL=1;fetch('tickers.json').then(function(r){return r.json();}).then(function(j){window._XT=j;put();}).catch(function(){});}
+}
+function clearFilters(){ETF_F='all';document.querySelectorAll('.efb').forEach(function(b,i){b.classList.toggle('on',i===0);});var lv=document.getElementById('lev');if(lv)lv.checked=true;['sec','typ'].forEach(function(id){var e=document.getElementById(id);if(e)e.value='';});render();}
+
 function render(){
   var srt=document.getElementById('srt').value,q=document.getElementById('srch').value.toLowerCase(),sec=document.getElementById('sec').value,typ=document.getElementById('typ').value,lev=document.getElementById('lev').checked;
   var d=D.filter(function(r){var G=GS(r);
@@ -375,6 +391,7 @@ function render(){
   if(q){d.sort(function(a,b){return (b.ticker.toLowerCase()===q)-(a.ticker.toLowerCase()===q);});}
   window._RW=d;
   document.getElementById('cnt').textContent=d.length+' shown';
+  searchNote(q,d);
   var max=window._SHOWN||300;
   var html=d.slice(0,max).map(function(r,i){return row(r,i);}).join('');
   if(d.length>max)html+='<tr><td colspan="17"><div class="empty"><button class="fbtn" onclick="window._SHOWN=(window._SHOWN||300)+300;render()">Show 300 more ('+(d.length-max)+' left)</button></div></td></tr>';

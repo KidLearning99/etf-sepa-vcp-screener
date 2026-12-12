@@ -434,6 +434,8 @@ draw('r3');
 
 
 EX_CSS = """
+.hs{max-width:720px;margin:14px auto 4px}.hs input{width:100%;box-sizing:border-box;background:var(--bg2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:11px 14px;font-size:14px}
+#hsr{margin-top:6px}.hsi{display:block;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;margin-bottom:4px;font-size:12.5px;color:#c9d6e8;text-decoration:none}.hsi b{font-family:'JetBrains Mono',monospace;color:#fff}.hsi span{font-size:10px;color:var(--amber);margin:0 6px}
 .exlink{display:inline-block;margin-top:12px;font-size:12.5px;font-weight:700;color:#fff;background:#3b82f622;border:1px solid #3b82f6;border-radius:16px;padding:6px 14px}
 .ex,.exc{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px}
 .exk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}
@@ -467,6 +469,20 @@ EX_CSS = """
 """
 
 
+HUB_SEARCH = r"""<div class="hs"><input id="hsq" placeholder="&#x1F50D; Find any ETF or LIC - US, ASX or India (ticker or name)" autocomplete="off"><div id="hsr"></div></div>
+<script>
+(function(){var X=null,inp=document.getElementById('hsq'),out=document.getElementById('hsr'),P={US:'us',AU:'au',IN:'in'},L={US:'US',AU:'ASX',IN:'India'};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function go(){var q=inp.value.trim().toLowerCase();if(!q){out.innerHTML='';return;}if(!X){out.innerHTML='<div class="hsi">Loading...</div>';return;}
+var h=[];Object.keys(X).forEach(function(m){Object.keys(X[m]).forEach(function(t){var n=X[m][t]||'',tl=t.toLowerCase(),r=tl===q?0:tl.indexOf(q)===0?1:n.toLowerCase().indexOf(q)>=0?2:-1;if(r>=0)h.push([r,m,t,n]);});});
+h.sort(function(a,b){return a[0]-b[0]||a[2].length-b[2].length;});
+out.innerHTML=h.length?h.slice(0,12).map(function(x){return '<a class="hsi" href="'+P[x[1]]+'.html#t='+encodeURIComponent(x[2])+'"><b>'+esc(x[2])+'</b> <span>'+L[x[1]]+'</span> '+esc(x[3])+'</a>';}).join('')+(h.length>12?'<div class="hsi">+'+(h.length-12)+' more - type more of the name</div>':''):'<div class="hsi">No ETF or LIC matches "'+esc(q)+'" in the US, ASX or India lists. Very small or very new funds are left out.</div>';}
+inp.addEventListener('input',function(){if(!X&&!window._hsl){window._hsl=1;fetch('tickers.json').then(function(r){return r.json();}).then(function(j){X=j;go();});}go();});
+})();
+</script>
+"""
+
+
 def add_examples(page, examples=None):
     """Insert the worked buy-hold-sell example after the market cards. Plain string
     replacement (not the f-string) because the section carries its own CSS and JS."""
@@ -482,6 +498,7 @@ def add_examples(page, examples=None):
             return page
         page = page.replace("</style></head>", EX_CSS + "</style></head>", 1)
         page = page.replace(marker, static + "\n" + marker, 1)
+        page = page.replace('<div class="mcards">', HUB_SEARCH + '<div class="mcards">', 1)
         page = page.replace('<div class="mcards">',
                             '<p style="text-align:center;margin:0"><a class="exlink" href="#example">&#x1F9ED; New to ETFs? Buy &rarr; hold 6 months &rarr; sell, worked through with VHY, SEMI and HM1</a></p>\n<div class="mcards">', 1)
     except Exception as e:

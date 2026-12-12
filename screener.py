@@ -1851,6 +1851,8 @@ if __name__ == "__main__":
                 syms = [[h[3], h[2]] for h in (r["etf"].get("holdings") or []) if len(h) > 3 and h[3]] or (r["etf"].get("_hsym") or [])
                 if syms:
                     hs.setdefault(m, {})[r["ticker"]] = syms
+        with open(os.path.join("site", "tickers.json"), "w", encoding="utf-8") as f:   # cross-market search
+            json.dump({m: {r["ticker"]: (r.get("name") or "")[:40] for r in v[0]} for m, v in results.items()}, f, separators=(",", ":"))
         with open(os.path.join("site", "holdings_symbols.json"), "w", encoding="utf-8") as f:
             json.dump(hs, f, separators=(",", ":"))
         print(f"holdings_symbols.json: {sum(len(v) for v in hs.values())} funds, {len({s[0] for v in hs.values() for x in v.values() for s in x})} stocks")
