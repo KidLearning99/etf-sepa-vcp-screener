@@ -93,8 +93,30 @@ function commodityHTML(r){
   return o;
 }
 
+// ── What a holder actually received over the last 12 months ───────────────
+function paidOutHTML(r){
+  var d=r.dist||{},x=r.px;if(!x||!x.ago||!x.ago['1 year']||!(d.last&&d.last.length))return '';
+  var y=x.ago['1 year'],d0=y[0],p0=y[1],inv=10000,brk=10,u=Math.floor((inv-brk)/p0),cost=u*p0+brk;
+  var pays=d.last.filter(function(p){return p[0]>d0;});
+  if(!pays.length)return '';
+  var tot=0,rows=pays.map(function(p){var c=u*p[1];tot+=c;return '<tr><td>'+_dt(p[0])+'</td><td>'+CUR+p[1].toFixed(4)+'</td><td>'+CUR+c.toFixed(2)+'</td></tr>';}).join('');
+  var val=u*x.last,pg=val-(u*p0),pre=val+tot-cost,tax=tot*0.32;
+  var f=function(v){return (v<0?'-':'')+CUR+Math.abs(v).toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});};
+  var o='<div class="rh">What it actually paid: '+CUR+'10,000 invested a year ago</div>';
+  o+=para('Bought on '+_dt(d0)+' at '+_pfmt(p0)+': <b>'+u+' units</b> for '+f(cost)+' including '+CUR+brk+' brokerage. Every distribution with an ex-date since then:');
+  o+='<div class="mapwrap"><table class="pxt"><tr><th>Ex-date</th><th>Per unit</th><th>You received ('+u+' units)</th></tr>'+rows+
+     '<tr><td><b>Total ('+pays.length+' payments)</b></td><td><b>'+CUR+pays.reduce(function(a,p){return a+p[1];},0).toFixed(4)+'</b></td><td><b>'+f(tot)+'</b></td></tr></table></div>';
+  o+=kvg([['Cash paid out',f(tot)],['Paid out as % of cost',(tot/cost*100).toFixed(2)+'%'],['Units worth now',f(val)+' at '+_pfmt(x.last)],['Price gain / loss',f(pg)+' ('+(pg/(u*p0)*100).toFixed(1)+'%)'],
+           ['Profit before tax',f(pre)+' ('+(pre/cost*100).toFixed(1)+'%)'],['Tax on payouts at 32%','about '+f(tax)]]);
+  o+=para('<b>How to read it:</b> you received '+f(tot)+' in cash, but the units '+(pg<0?'lost '+f(-pg):'gained '+f(pg))+' in value, so the real result before tax is '+f(pre)+'. '+
+     (pg<0&&tot>0?'Each payout came out of the unit price on its ex-date; a high payout with a falling price means much of the income was offset. ':'')+
+     'The payouts are taxed as income each year ('+(tax>0?'about '+f(tax)+' at a 32% rate, less any franking or foreign tax credits on the tax statement':'')+'); a price loss only counts for tax when you sell, and then only against capital gains. Ex-dates are shown; cash usually arrives 1-3 weeks later.');
+  return o;
+}
+
 function incomeHTML(r){
   var d=r.dist||{},ig=r.incomeGrade||{},e=_e(r),t=(r.ownGrade||{}).type,o='';
+  o+=paidOutHTML(r);
   if(!ig.grade){o+=para(ig.why||'No regular income.');}
   else{
     o+='<div class="rgrade">'+gbadge(ig.grade,true)+'<div><b>Income grade '+ig.grade+'</b> &middot; '+ig.score+'/100<br><span>'+(_num(d.ttmYield)?d.ttmYield.toFixed(2)+'% yield over 12 months':'')+(d.special?' &middot; includes a one-off payout; regular yield about '+d.regularYield+'%':'')+'</span></div></div>';
