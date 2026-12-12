@@ -23,7 +23,31 @@ SRC = "https://kidlearning99.github.io/etf-sepa-vcp-screener/holdings_symbols.js
 BUDGET = int(os.environ.get("ANALYST_BUDGET_MIN", "75")) * 60
 
 
+def candidates(sym):
+    """Yahoo's fund holdings list some Asian stocks without an exchange suffix."""
+    s = (sym or "").strip()
+    if not s or s.startswith("."):
+        return []
+    if "." in s or not s.isdigit():
+        return [s]
+    if len(s) == 5 and s.startswith("0"):
+        return [s[1:] + ".HK"]
+    if len(s) == 6:
+        return [s + ".KS", s + ".KQ", s + ".SS", s + ".SZ"]
+    if len(s) == 4:
+        return [s + ".T", s + ".TW", s.zfill(4) + ".HK"]
+    return [s]
+
+
 def fetch(sym):
+    for cand in candidates(sym):
+        sym_, v = _fetch_one(cand)
+        if v is not None and (v[0] is not None or cand == candidates(sym)[-1]):
+            return sym, v
+    return sym, None
+
+
+def _fetch_one(sym):
     for k in range(3):
         try:
             inf = yf.Ticker(sym).info or {}
@@ -36,6 +60,8 @@ def fetch(sym):
                 up = None                                  # currency mismatch or bad data
             return sym, [round(float(rec), 2) if rec else None, int(n) if n else 0, up]
         except Exception as e:
+            if "404" in str(e) or "Not Found" in str(e):
+                return sym, None
             if "Rate" in type(e).__name__ or "Too Many" in str(e):
                 time.sleep(15 * (k + 1))
             else:

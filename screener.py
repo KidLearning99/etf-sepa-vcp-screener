@@ -1312,7 +1312,7 @@ def run_market(m, ratings_ext):
     uni = {"US": universe_us, "AU": universe_au, "IN": universe_in}[m]()
     codes = sorted(uni)
     if TEST_LIMIT:
-        keep = [c for c in ("SPY", "QQQ", "TLT", "GLD", "SLV", "USO", "VYM", "JEPI", "HYG", "SGOV", "GDX", "XLE", "TQQQ", "IBIT", "VAS", "IVV", "NDQ", "VHY", "IHD", "VAF", "AAA", "GOLD", "PMGOLD", "ETPMAG", "QAU", "OOO", "HM1", "SEMI", "JPEQ", "MCGG", "BBUS", "CD2", "AFI", "ARG", "MXT", "WAM", "MFF", "BKI", "PCI", "NIFTYBEES", "GOLDBEES", "SILVERBEES", "BANKBEES", "LIQUIDBEES", "MON100") if c in uni]
+        keep = [c for c in ("SPY", "QQQ", "TLT", "GLD", "SLV", "USO", "VYM", "JEPI", "HYG", "SGOV", "GDX", "XLE", "TQQQ", "IBIT", "VAS", "IVV", "NDQ", "VHY", "IHD", "VAF", "AAA", "GOLD", "PMGOLD", "ETPMAG", "QAU", "OOO", "HM1", "SEMI", "JPEQ", "MCGG", "BBUS", "CD2", "JEPQ", "IJH", "AFI", "ARG", "MXT", "WAM", "MFF", "BKI", "PCI", "NIFTYBEES", "GOLDBEES", "SILVERBEES", "BANKBEES", "LIQUIDBEES", "MON100") if c in uni]
         codes = keep + [c for c in codes if c not in keep][:TEST_LIMIT]
     ysym = {c: c + cfg["suffix"] for c in codes}
     back = {v: k for k, v in ysym.items()}
@@ -1764,6 +1764,51 @@ def build_examples(results, invest=10_000.0, brokerage=10.0, tax_rate=0.32):
     return out
 
 
+# ASX funds that hold a single US-listed fund. The issuers' disclosure documents say so, but the
+# free data shows no holdings for them, so the link is listed here.
+FEEDERS = {"JPEQ": ("US", "JEPQ"), "JPHQ": ("US", "JEPQ"), "JEPI": ("US", "JEPI"), "JHPI": ("US", "JEPI")}
+
+
+def look_through(results):
+    """Show what a feeder fund really owns: when a fund puts 80%+ in one other fund that this site
+    also covers, its holdings, sectors and mix are replaced by that fund's."""
+    idx = {m: {r["ticker"]: r for r in v[0]} for m, v in results.items()}
+    n = 0
+    for m in ("AU", "IN"):
+        for r in (results.get(m) or ([],))[0]:
+            e = r["etf"]
+            hs = e.get("holdings") or []
+            tgt, w = None, None
+            if m == "AU" and r["ticker"] in FEEDERS:
+                tgt = FEEDERS[r["ticker"]]
+            elif hs and (hs[0][2] or 0) >= 80:
+                sym = (hs[0][3] if len(hs[0]) > 3 and hs[0][3] else hs[0][0]) or ""
+                w = hs[0][2]
+                if sym.endswith(".AX") and sym[:-3] in idx.get("AU", {}):
+                    tgt = ("AU", sym[:-3])
+                elif sym in idx.get("US", {}):
+                    tgt = ("US", sym)
+                elif m == "AU" and sym in idx.get("AU", {}) and sym != r["ticker"]:
+                    tgt = ("AU", sym)
+            if not tgt:
+                continue
+            src = idx.get(tgt[0], {}).get(tgt[1])
+            if not src or src is r or not src["etf"].get("holdings") or (src["etf"]["holdings"][0][2] or 0) >= 80:
+                continue
+            se = src["etf"]
+            for k in ("holdings", "top10", "sectors", "assetMix", "valuation", "credit"):
+                if se.get(k):
+                    e[k] = se[k]
+            e.pop("_hsym", None)
+            e["lookThrough"] = {"ticker": tgt[1], "market": tgt[0], "name": src["name"], "weight": w}
+            e["holdingsNote"] = (f"This fund puts {'about ' + format(w, '.0f') + '% of its money' if w else 'substantially all of its money'} into "
+                                 f"{tgt[1]} ({src['name']}), a {'US' if tgt[0] == 'US' else 'ASX'}-listed fund. The holdings, sectors and mix shown are "
+                                 f"{tgt[1]}'s - what you actually own through it.")
+            r["analyst"] = analyst_view(r, ANALYST)
+            n += 1
+    print(f"Look-through holdings applied to {n} feeder funds")
+
+
 if __name__ == "__main__":
     import sys, traceback
     print(f"SEPA+VCP ETF Screener - {datetime.now(MELBOURNE):%d %b %Y %H:%M} Melbourne")
@@ -1793,6 +1838,10 @@ if __name__ == "__main__":
     if os.environ.get("DUMP_JSON"):
         with open(os.environ["DUMP_JSON"], "w") as f:
             json.dump({m: {"out": v[0], "lite": v[1], "meta": v[2]} for m, v in results.items()}, f, default=str)
+    try:
+        look_through(results)
+    except Exception:
+        traceback.print_exc()
     import build_dashboard, build_hub
     os.makedirs("site", exist_ok=True)
     try:                                                   # for the weekly analyst-ratings job

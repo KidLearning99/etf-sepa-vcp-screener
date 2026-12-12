@@ -94,7 +94,7 @@ def compute(hist, bench=None, broad=False):
     items.append(_item("rsi", "RSI (14)", f"{r14:.0f}", s,
                        ("Overbought (70+): strong, but a pause is common from here." if r14 >= 70 else
                         "Oversold (30 or less): weak, though bounces often start here." if r14 <= 30 else
-                        f"{'Above' if r14 >= 50 else 'Below'} 50: buyers are {'in' if r14 >= 50 else 'out of'} control."),
+                        f"{'Above' if r14 >= 50 else 'Below'} 50: {'buyers' if r14 >= 50 else 'sellers'} have the upper hand."),
                        "The Relative Strength Index compares recent gains with losses on a 0-100 scale. For funds, 50-70 is a healthy uptrend; above 70 is stretched; below 30 is oversold."))
 
     # 6. Connors RSI(2) - short-term dip inside an uptrend (broad index funds)
@@ -163,9 +163,69 @@ def compute(hist, bench=None, broad=False):
                             "Volatility is calmer than usual." if ratio < 0.8 else "Volatility is normal."),
                            "Compares the last month's volatility with the past year's. A sudden jump (1.5x or more) often comes with sell-offs; calm markets favour trend followers."))
 
-    scored = [i["signal"] for i in items]
-    bull, bear = sum(1 for s in scored if s > 0), sum(1 for s in scored if s < 0)
-    ratio = (bull - bear) / len(scored) if scored else 0
-    label = ("Strong buy" if ratio >= 0.5 else "Buy" if ratio >= 0.2 else "Neutral" if ratio > -0.2 else "Sell" if ratio > -0.5 else "Strong sell")
-    code = {"Strong buy": "sb", "Buy": "b", "Neutral": "n", "Sell": "s", "Strong sell": "ss"}[label]
-    return {"items": items, "bull": bull, "bear": bear, "neutral": len(scored) - bull - bear, "label": label, "code": code}
+    sig = {i["key"]: i["signal"] for i in items}
+
+    def layer(keys):
+        num = den = 0.0
+        for k, w in keys:
+            if k in sig:
+                num += w * sig[k]
+                den += w
+        return num / den if den else 0.0
+    trend = layer([("faber", 1), ("cross", 1), ("absmom", 1)])
+    mom = layer([("macd", 1), ("rsi", 1), ("rsline", 1), ("boll", 0.5), ("cmf", 0.5)])
+    stress = sig.get("volreg") == -1
+    dip = sig.get("rsi2") == 1
+    adx_item = next((i for i in items if i["key"] == "adx"), None)
+    adx_v = float(adx_item["value"]) if adx_item else None
+
+    if trend >= 0.5:
+        if mom >= 0.25:
+            code = "b" if stress else "sb"
+        elif mom > -0.25:
+            code = "b"
+        else:
+            code = "h"
+    elif trend <= -0.5:
+        code = "s" if mom >= 0.25 else "ss"
+    else:
+        code = "n"
+    label = {"sb": "Strong buy", "b": "Buy", "h": "Hold - wait for the dip to end", "n": "Neutral - wait",
+             "s": "Avoid - bounce in a downtrend", "ss": "Sell / avoid"}[code]
+    verdict = {
+        "sb": "The long-term trend is up and short-term momentum agrees. This is the setup trend followers buy or add to.",
+        "b": "The long-term trend is up" + (" but markets are unusually volatile, so buy smaller or in parts." if stress else " and momentum is neutral to positive. A reasonable time to buy or hold."),
+        "h": "The long-term trend is still up, but the price is in a short-term pullback. Holders: keep holding - the trend rules have not broken. "
+             "Buyers: wait for momentum to turn back up (the triggers below) rather than catching the fall" + (" - although the 2-day RSI dip signal says a bounce is often close." if dip else "."),
+        "n": "The long-term trend rules disagree with each other, so there is no clear trend. Wait until the 10-month average, the 50/200-day cross and 12-month momentum line up.",
+        "s": "The long-term trend is down. The recent strength looks like a bounce inside that downtrend - these often fade. Wait for the trend rules to turn up before buying.",
+        "ss": "Both the long-term trend and short-term momentum are down. Trend followers stay out or sell; for long-term holders this is the time to check the fund's grade and your reasons for owning it.",
+    }[code]
+
+    def word(x):
+        return "up" if x >= 0.5 else "down" if x <= -0.5 else "mixed" if abs(x) < 0.25 else ("leaning up" if x > 0 else "leaning down")
+    layers = [
+        {"name": "Long-term trend", "score": round(trend * 100), "word": word(trend),
+         "what": "10-month average, 50/200-day cross, 12-month momentum - decides whether to own it at all."},
+        {"name": "Short-term momentum", "score": round(mom * 100), "word": word(mom),
+         "what": "MACD, RSI, relative strength, Bollinger Bands, money flow - decides when to buy."},
+        {"name": "Risk", "score": -100 if stress else 0, "word": "stressed" if stress else ("trending" if (adx_v or 0) >= 25 else "calm / sideways"),
+         "what": "Volatility regime and ADX - decides how much to buy."},
+    ]
+    # What would change the verdict, with price levels
+    trig = []
+    if len(mc) >= 10:
+        lvl = float(mc.tail(10).mean())
+        trig.append(f"A month-end close {'below' if sig.get('faber') == 1 else 'above'} about {lvl:,.2f} (the 10-month average) would turn the monthly trend rule {'down' if sig.get('faber') == 1 else 'up'}.")
+    if len(c) >= 200:
+        m200v = float(c.tail(200).mean())
+        trig.append(f"The 200-day average is about {m200v:,.2f}; the price is {abs(last / m200v - 1) * 100:.1f}% {'above' if last >= m200v else 'below'} it. "
+                    + ("Closing below it is the usual first warning for holders." if last >= m200v else "A move back above it would be the first sign of recovery."))
+    if code in ("h", "n", "s"):
+        trig.append("Short-term turn: the MACD crossing above its signal line together with RSI(14) back above 50 would end the pullback.")
+    if code in ("sb", "b"):
+        trig.append("Short-term warning: the MACD crossing below its signal line with RSI(14) under 50 would mean the pullback has started.")
+    score = round((0.6 * trend + 0.4 * mom) * 100)
+    bull, bear = sum(1 for v in sig.values() if v > 0), sum(1 for v in sig.values() if v < 0)
+    return {"items": items, "bull": bull, "bear": bear, "neutral": len(sig) - bull - bear, "label": label, "code": code,
+            "score": score, "verdict": verdict, "layers": layers, "triggers": trig, "stress": stress}

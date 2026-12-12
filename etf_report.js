@@ -249,10 +249,10 @@ function keyPoints(r){
   var oc=ow.code||G.ow,ol=OWNL[oc];
   if(ol)o.push('<b>If the issuer goes bust:</b> '+ownBadge(oc)+' '+ol[2]+'. '+(ow.why?_esc(ow.why):'')+
     (ow.after?' <details class="ec-w inl"><summary>how your units stay valid</summary>'+_esc(ow.after)+'</details>':''));
+  var lt=(r.etf||{}).lookThrough;if(lt)o.push('<b>What you actually own:</b> this fund invests '+(lt.weight?'about '+Math.round(lt.weight)+'%':'substantially all of its money')+' in <b>'+_esc(lt.ticker)+'</b> ('+_esc(lt.name)+'), a '+(lt.market==='US'?'US':'ASX')+'-listed fund. Its holdings are shown under Holdings &amp; financials.');
   if(g.grade)o.push('<b>Grade '+g.grade+'</b> ('+g.score+'/100) under the '+_esc(g.typeLabel||'')+' rules'+(g.provisional?', provisional':'')+'.');
   if(_num(d.ttmYield))o.push('<b>Income:</b> paid '+d.ttmYield.toFixed(2)+'% over the last 12 months'+((r.incomeGrade||{}).grade?', reliability '+r.incomeGrade.grade:'')+'.');
-  if(tm.signal)o.push('<b>Buy timing:</b> '+_esc(tm.signal)+'.');
-  if(r.tech2){var tc=TCL[r.tech2.code];o.push('<b>Technical summary:</b> <span style="color:'+tc[1]+'">'+tc[0]+'</span> ('+r.tech2.bull+' bullish, '+r.tech2.bear+' bearish of '+r.tech2.items.length+').');}
+  var cs=combinedSignal(tm,r.tech2);if(cs)o.push('<b>Overall signal: <span style="color:'+cs[1]+'">'+cs[0]+'</span></b> - '+cs[2]);
   if(r.analyst)o.push('<b>Analysts on its holdings:</b> '+_esc(r.analyst.label)+' ('+r.analyst.rec.toFixed(2)+' on a 1-5 scale'+(_num(r.analyst.upside)?', average target '+(r.analyst.upside>=0?'+':'')+r.analyst.upside.toFixed(1)+'%':'')+').');
   if(k.level)o.push('<b>Closure / failure risk:</b> '+k.level+'.');
   if(x)o.push('<b>Price:</b> '+_pfmt(x.last)+' ('+_pct(x.chg)+' on the day), 52-week range '+_pfmt(x.lo52)+' &ndash; '+_pfmt(x.hi52)+'.');
@@ -260,14 +260,20 @@ function keyPoints(r){
 }
 
 // ── Technical scorecard (ETF-specific indicators) ──────────────────────────
-var TCL={sb:['Strong buy','#00d084'],b:['Buy','#7bd88f'],n:['Neutral','#9fb3cc'],s:['Sell','#ff9f43'],ss:['Strong sell','#ff4757']};
+var TCL={sb:['Strong buy','#00d084'],b:['Buy','#7bd88f'],h:['Hold - wait for dip to end','#ffd166'],n:['Neutral - wait','#9fb3cc'],s:['Avoid - bounce in downtrend','#ff9f43'],ss:['Sell / avoid','#ff4757']};
 function techHTML(r){
   var t=r.tech2;if(!t)return para('Not enough price history for the technical scorecard yet.');
   var c=TCL[t.code]||['-','#9fb3cc'];
-  var o='<div class="rgrade"><span class="tchip" style="color:'+c[1]+';border-color:'+c[1]+'66">'+c[0]+'</span><div><b>'+t.bull+' bullish &middot; '+t.neutral+' neutral &middot; '+t.bear+' bearish</b> across '+t.items.length+' indicators</div></div>';
+  var o='<div class="rgrade"><span class="tchip" style="color:'+c[1]+';border-color:'+c[1]+'66">'+c[0]+'</span><div><b>Technical verdict</b>'+(_num(t.score)?' &middot; score '+(t.score>0?'+':'')+t.score+' (-100 to +100)':'')+'</div></div>';
+  if(t.verdict)o+='<div class="kp" style="margin-top:6px"><b>What it means:</b> '+_esc(t.verdict)+'</div>';
+  if(t.layers){o+='<div class="rh">How the 11 indicators combine</div>'+t.layers.map(function(l){var col=l.name==='Risk'?(l.score<0?'#ff4757':'#9fb3cc'):(l.score>=50?'#00d084':l.score<=-50?'#ff4757':'#ffd166');
+    return '<div class="prow"><span>'+_esc(l.name)+'</span><span class="tchip" style="color:'+col+';border-color:'+col+'55">'+_esc(l.word)+'</span><b>'+(l.name==='Risk'?'':(l.score>0?'+':'')+l.score)+'</b><em>'+_esc(l.what)+'</em></div>';}).join('');
+    o+=para('<b>The rule:</b> the long-term trend decides <i>whether</i> to own it (it counts for 60% of the score); short-term momentum decides <i>when</i> to buy (40%); risk decides <i>how much</i>. Trend up + momentum up = Buy. Trend up + momentum down = Hold, and buy when the dip ends. Trend down + momentum up = a bounce to avoid. Both down = Sell / avoid. Trend rules disagreeing = Neutral, wait.');}
+  if(t.triggers&&t.triggers.length)o+='<div class="rh">What would change the verdict</div><ul class="les">'+t.triggers.map(function(x){return '<li>'+_esc(x)+'</li>';}).join('')+'</ul>';
+  o+='<div class="rh">The 11 indicators ('+t.bull+' bullish &middot; '+t.neutral+' neutral &middot; '+t.bear+' bearish)</div>';
   o+=t.items.map(function(i){var col=i.signal>0?'#00d084':i.signal<0?'#ff4757':'#9fb3cc',lab=i.signal>0?'Bullish':i.signal<0?'Bearish':'Neutral';
     return '<div class="prow"><span>'+_esc(i.name)+'</span><span class="tchip" style="color:'+col+';border-color:'+col+'55">'+lab+'</span><b>'+_esc(i.value)+'</b><em>'+_esc(i.text)+' <details class="ec-w inl"><summary>how it works</summary>'+_esc(i.how)+'</details></em></div>';}).join('');
-  o+=para('<b>How to use this:</b> no single indicator is reliable on its own. The trend rules (10-month average, 50/200-day cross, 12-month momentum) matter most for long-term holders; MACD, RSI and Bollinger Bands are for timing an entry. A summary of "Buy" means most indicators agree the trend is up - it is not a forecast.');
+  o+=para('No single indicator is reliable on its own, which is why the verdict above combines them. It describes the current trend - it is not a forecast.');
   return o;
 }
 
@@ -279,10 +285,30 @@ function analystHTML(r){
     o+='<div class="rgrade"><span class="tchip" style="color:'+col+';border-color:'+col+'66">'+_esc(a.label)+' ('+a.rec.toFixed(2)+')</span><div><b>Wall Street view of what this fund holds</b></div></div>';
     o+=kvg([['Consensus (1 = strong buy, 5 = sell)',a.rec.toFixed(2)],['Analyst ratings counted',String(a.analysts)],['Fund weight covered',a.cover.toFixed(0)+'%'],_num(a.upside)?['Avg price-target upside',(a.upside>=0?'+':'')+a.upside.toFixed(1)+'%']:null,['Updated',a.asOf||'-']]);
     o+=para('<b>How this works:</b> analysts rate companies, not ETFs, so this is the average rating on the fund&#39;s top holdings, weighted by how much of the fund each one is. It covers '+a.cover.toFixed(0)+'% of the fund. Analysts lean optimistic - "Hold" is often their polite "sell", and average price targets have historically been too high - so use it to compare funds rather than as a forecast.');
-  }else o+=para('No analyst consensus for this fund: its top holdings are not covered by analysts in the data (common for bond, cash, commodity and Indian funds), or the weekly analyst refresh has not run yet.');
+  }else{var e=_e(r),ty=(r.ownGrade||{}).type,why;
+    if(['bond','cash'].indexOf(ty)>=0)why='it holds bonds, deposits or cash, and analysts rate company shares, not bonds.';
+    else if(ty==='commodity'||ty==='crypto')why='it holds '+(ty==='crypto'?'crypto':'metal or commodity contracts')+', which analysts do not rate the way they rate companies.';
+    else if(e.isLiv)why='it is a listed investment company and its holdings are not in the free data (they are listed in its monthly NTA report).';
+    else if(!(e.holdings&&e.holdings.length))why='its holdings are not published in a form this site can read, so there is nothing to look up.';
+    else why='fewer than 15% of the fund is in stocks with analyst coverage in the data (often the case for small-company, Asian and some international funds).';
+    o+=para('No analyst consensus for this fund: '+why);}
   if(ext.zacks)o+=para('<b>Zacks ETF Rank:</b> '+ext.zacks+' ('+({1:'Strong Buy',2:'Buy',3:'Hold',4:'Sell',5:'Strong Sell'}[ext.zacks])+') - Zacks rates the fund itself on expected performance over the next year, based on its holdings&#39; earnings estimate revisions, momentum and costs.');
   if(ext.ms)o+=para('<b>Morningstar:</b> '+_stars(ext.ms)+' - a backward-looking star rating of risk-adjusted returns against similar funds.');
   return o;
+}
+
+// One plain signal from the two timing views: the price-zone check (Buy timing) and the
+// 11-indicator technical verdict.
+function combinedSignal(tm,t){
+  if(!tm.code&&!t)return null;
+  var a=tm.code||'',v=(t||{}).code||'',L=(t?TCL[v][0]:'-'),T=tm.signal||'-',tail=' (Buy timing: '+_esc(T)+'; technicals: '+_esc(L)+')';
+  if(a==='avoid'||v==='ss')return ['Sell / avoid','#ff4757','the trend is down on '+(a==='avoid'&&v==='ss'?'both checks':'at least one check')+'. Wait for the trend rules to turn up before buying.'+tail];
+  if(v==='s')return ['Avoid for now','#ff9f43','the recent rise looks like a bounce inside a downtrend.'+tail];
+  if((v==='sb'||v==='b')&&(a==='buy'||a==='accumulate'))return ['Buy','#00d084','the trend is up and momentum agrees - both checks say this is a reasonable time to buy or add.'+tail];
+  if(v==='h'&&a==='buy')return ['Buy in parts','#7bd88f','the price has pulled back to a typical entry level inside an uptrend, but short-term momentum is still falling. Buy a portion now and the rest when the MACD/RSI turn up (see the technical scorecard), or wait for the turn.'+tail];
+  if(v==='sb'||v==='b')return ['Buy / hold','#7bd88f','the indicators are positive; the price is not at an ideal entry level, so buying in parts avoids chasing.'+tail];
+  if(v==='h')return ['Hold - wait for the dip to end','#ffd166','holders can keep holding; new buyers wait for momentum to turn up.'+tail];
+  return ['Neutral - wait','#9fb3cc','the signals disagree; there is no clear edge either way right now.'+tail];
 }
 
 function etfReport(r){
