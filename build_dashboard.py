@@ -254,8 +254,6 @@ def build(data, market="US", cfg=None, meta=None):
     # Graham bond yield for the fund report, and the market-wide Buffett Indicator banner
     h = h.replace("var BENCH=", "var VALUE_Y=" + json.dumps((meta or {}).get("valueY") or {}) + ";var BENCH=", 1)
     _vb = value.banner_html(meta, "Equity funds show a Graham test of what their holdings cost in each fund report (Holdings &amp; financials).")
-    if _vb:
-        h = h.replace('\n</div>\n\n<div class="section" id="picks">', "\n  " + _vb + '\n</div>\n\n<div class="section" id="picks">', 1)
 
     label, cur, page = cfg.get("label", market), cfg.get("cur", "$"), cfg.get("page")
     now = datetime.now(MELB)
@@ -340,6 +338,7 @@ def build(data, market="US", cfg=None, meta=None):
     from collections import Counter
     mk_box = re.search(r'<div style="margin:18px auto 0;max-width:820px.*?</div>', head, flags=re.S)
     mk_box = mk_box.group(0) if mk_box else ""
+    mk_box += _vb      # Buffett Indicator + Graham bond yield (value.py)
     gs = [((r.get("ownGrade") or {}).get("grade") or "?")[0] for r in data]
     gc = Counter(gs)
     tmc = Counter((r.get("timing") or {}).get("code") for r in data)
