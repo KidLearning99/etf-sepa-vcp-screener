@@ -48,3 +48,5 @@ Educational and research use only. Not financial advice.
 ## Value checks: Graham and Buffett
 
 `value.py` is shared with the stock screeners. Each market page has a **Buffett Indicator** banner (total market value ÷ GDP against the country's own history; also shown on the hub cards) and the Graham bond yield. Each equity fund's report (Holdings & financials) adds a **Graham test** on its holdings' average P/E and P/B (P/E ≤ 15, P/B ≤ 1.5, P/E × P/B ≤ 22.5) and compares their earnings yield with the AAA bond yield. See the stock screeners' READMEs for sources and formulas.
+
+**Data refresh:** FRED often refuses or times out on GitHub's runners, so each run tries FRED once and otherwise uses the committed snapshot `data/macro.json` (dated on the dashboard). For US listings, today's 10-year Treasury yield from Yahoo (`^TNX`) plus the snapshot's Aaa spread keeps Y current. Refresh the snapshot from any machine that can reach FRED with `python value.py refresh`, then commit `data/macro.json`.
