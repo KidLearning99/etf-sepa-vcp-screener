@@ -13,6 +13,7 @@ import json, os, re, html as _html
 from datetime import datetime
 from zoneinfo import ZoneInfo
 import dash_base
+import value
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HEAVY = ("tech", "decision", "ohlcv", "ichimoku", "patterns", "analysis", "candleSignals", "revQuarters",
@@ -250,6 +251,11 @@ def build(data, market="US", cfg=None, meta=None):
     bench = cfg.get("bench_name", "S&amp;P 500")
     dash_base.BENCH_NAME = bench
     h = dash_base.build(data, source="Yahoo Finance", min_cap=cfg.get("min_aum") or 1, meta=meta)
+    # Graham bond yield for the fund report, and the market-wide Buffett Indicator banner
+    h = h.replace("var BENCH=", "var VALUE_Y=" + json.dumps((meta or {}).get("valueY") or {}) + ";var BENCH=", 1)
+    _vb = value.banner_html(meta, "Equity funds show a Graham test of what their holdings cost in each fund report (Holdings &amp; financials).")
+    if _vb:
+        h = h.replace('\n</div>\n\n<div class="section" id="picks">', "\n  " + _vb + '\n</div>\n\n<div class="section" id="picks">', 1)
 
     label, cur, page = cfg.get("label", market), cfg.get("cur", "$"), cfg.get("page")
     now = datetime.now(MELB)

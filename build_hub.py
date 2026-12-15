@@ -219,7 +219,9 @@ def build(results, markets, failed=None, examples=None):
             f'<div class="mg"><div><b>{len(lite):,}</b>ETFs mapped</div><div><b>{len(out):,}</b>fully screened</div>'
             f'<div><b style="color:#00d084">{act.count("BUY")}</b>BUY</div><div><b style="color:#3b82f6">{act.count("ALERT")}</b>set alert</div>'
             f'<div><b style="color:#00d084">{s2}</b>in Stage 2</div><div><b>{markets[m]["bench_name"]}</b>benchmark</div></div>'
-            f'<div class="mf">Open the {labels[m]} screener &rarr;</div></a>')
+            + (f'<div style="font-size:11.5px;margin-top:8px;color:#8aa4c0">Buffett Indicator: <b style="color:{bi["color"]}">{bi["value"]:.0f}% of GDP</b> &middot; {bi["label"]} (long-run avg {bi["avg"]:.0f}%)</div>'
+               if (bi := meta.get("buffett") or {}).get("value") else '')
+            + f'<div class="mf">Open the {labels[m]} screener &rarr;</div></a>')
 
     # top rated per market
     trs = []

@@ -18,6 +18,7 @@ Outputs us.html, au.html, in.html (one detailed page per market) and
 index.html (cross-market map, top-rated lists, how-ETFs-work guide).
 """
 import yfinance as yf
+import value   # Graham bond yield + Buffett Indicator (value.py, shared with the stock screeners)
 import decision
 import json, os, re, time, math, random, csv, io, requests
 from datetime import date, datetime
@@ -1645,8 +1646,24 @@ def run_market(m, ratings_ext):
                          "r1y": met.get("ret1y"), "lev": lev, "d": 0, "adv": round(met.get("adv") or 0)})
     meta = {"market": market, "backtest": bt, "universe": len(codes), "priced": len(hist_map), "fxUsd": usd,
             "segStrength": seg_strength,
-            "report": ASX_REPORT_LABEL if m == "AU" else None}
+            "report": ASX_REPORT_LABEL if m == "AU" else None,
+            "valueY": value.aaa_yield(m), "buffett": market_buffett(m)}
     return out, lite, meta
+
+
+def market_buffett(m):
+    """Buffett Indicator (market value / GDP) for one market; None if unavailable."""
+    try:
+        if m == "US":
+            return value.buffett_us(SPY_CLOSE)     # SPY is the US benchmark here
+        if m == "AU":
+            return value.buffett_local("AU", value.asx_total_cap(),
+                                       "all ASX-listed companies in the ASX directory, excluding foreign-incorporated listings (Inc, PLC, Corp...)")
+        if m == "IN":
+            return value.buffett_local("IN", value.india_total_cap(), "NSE-listed companies over Rs 1,000 crore, from Yahoo's screener")
+    except Exception as e:
+        print(f"Buffett Indicator {m} failed: {type(e).__name__}: {e}")
+    return None
 
 
 def finish_text(r, cfg):

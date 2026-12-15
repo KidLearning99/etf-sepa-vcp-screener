@@ -65,6 +65,7 @@ function portfolioHTML(r){
   if(v){
     o+='<div class="rh">Valuation of the holdings</div>'+kvg([_num(v.pe)?['P/E',v.pe.toFixed(1)]:null,_num(v.pe)?['Earnings yield',(100/v.pe).toFixed(1)+'%']:null,_num(v.pb)?['P/B',v.pb.toFixed(1)]:null,_num(v.ps)?['P/S',v.ps.toFixed(1)]:null,_num(v.pcf)?['P/Cash flow',v.pcf.toFixed(1)]:null]);
     o+=para('These are weighted averages of the companies the fund owns. <b>P/E</b> is the price paid for each dollar of yearly profit - '+(_num(v.pe)?'here about '+v.pe.toFixed(0)+' years of current earnings. ':'')+'Long-run averages for broad share markets sit roughly in the mid-teens; much higher means investors expect strong growth (and a bigger fall if it does not arrive). <b>Earnings yield</b> is the same figure turned upside down, handy for comparing with bond yields. <b>P/B</b> compares price with the accounting value of company assets.');
+    o+=grahamFundHTML(v);
   }
   if(e.credit){
     var cr=e.credit,keys=Object.keys(cr).sort(function(a,b){return cr[b]-cr[a];});
@@ -76,6 +77,22 @@ function portfolioHTML(r){
   }
   if(t==='commodity')o+=commodityHTML(r);
   if(!o)o=para('No holdings data was published for this fund. '+(MKTC==='IN'?'AMFI and NSE do not publish ETF holdings in a form this site can read; the fund’s monthly factsheet on the issuer’s website lists them.':'Check the issuer’s fact sheet.'));
+  return o;
+}
+
+function grahamFundHTML(v){
+  var Y=(typeof VALUE_Y!=='undefined'&&VALUE_Y&&_num(VALUE_Y.y))?VALUE_Y.y:null,o='',G='#00d084',A='#ff9f43';
+  if(!_num(v.pe)&&!_num(v.pb))return '';
+  var pp=_num(v.pe)&&_num(v.pb)?v.pe*v.pb:null,ey=_num(v.pe)&&v.pe>0?100/v.pe:null;
+  var tag=function(t,c){return ' <b style="color:'+c+'">'+t+'</b>';};
+  o+='<div class="rh">Graham &amp; Buffett value check</div>'+kvg([
+    _num(pp)?['P/E &times; P/B',pp.toFixed(1)+(pp<=22.5?tag('PASS',G):tag('OVER 22.5',A))]:null,
+    _num(v.pe)?['P/E vs Graham limit 15',v.pe.toFixed(1)+(v.pe<=15?tag('PASS',G):tag('ABOVE',A))]:null,
+    _num(v.pb)?['P/B vs Graham limit 1.5',v.pb.toFixed(1)+(v.pb<=1.5?tag('PASS',G):tag('ABOVE',A))]:null,
+    (_num(ey)&&_num(Y))?['Earnings yield vs AAA bond',ey.toFixed(1)+'% vs '+Y.toFixed(2)+'%'+(ey>=Y?tag('BEATS BONDS',G):tag('BELOW BONDS',A))]:null]);
+  o+=para('<b>Graham test:</b> Benjamin Graham would pay no more than 15 times earnings and 1.5 times book value, or a combination where P/E &times; P/B stays at or under 22.5 (15 &times; 1.5). For a fund this is applied to the average of the companies it holds, so it tells you whether the basket as a whole is priced like a value or a growth portfolio. '+
+    '<b>Earnings yield vs bonds:</b> Buffett and Graham both compared what shares earn with what a top-quality (AAA) bond pays'+(_num(Y)?' - '+Y.toFixed(2)+'% today ('+(VALUE_Y.label||'')+')':'')+'. When shares earn less than bonds yield, investors are relying on growth to make up the difference. '+
+    'Fund averages from Yahoo Finance can lag by a few months, and very few broad index funds pass the Graham test in most markets, so treat it as context rather than a rating.');
   return o;
 }
 

@@ -44,3 +44,7 @@ Prices: Yahoo Finance via `yfinance`. Ratings: `data/ratings.json`, refreshed by
 `screener.py` pipeline · `grading.py` grades · `asx_report.py` ASX PDF parser · `india_amfi.py` AMFI data · `etf_meta.py` segment classifier · `decision.py` decision engine (ETF edition) · `dash_base.py` the shared stock dashboard · `build_dashboard.py` + `etf_panels.js` + `etf_report.js` ETF pages · `build_hub.py` hub page · `ratings.py` weekly ratings.
 
 Educational and research use only. Not financial advice.
+
+## Value checks: Graham and Buffett
+
+`value.py` is shared with the stock screeners. Each market page has a **Buffett Indicator** banner (total market value ÷ GDP against the country's own history; also shown on the hub cards) and the Graham bond yield. Each equity fund's report (Holdings & financials) adds a **Graham test** on its holdings' average P/E and P/B (P/E ≤ 15, P/B ≤ 1.5, P/E × P/B ≤ 22.5) and compares their earnings yield with the AAA bond yield. See the stock screeners' READMEs for sources and formulas.
